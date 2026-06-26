@@ -1,29 +1,228 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import {
+  Brain, Code2, ShieldCheck, BarChart3, GraduationCap, Database,
+  ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2,
+} from "lucide-react";
+import { SiteLayout } from "@/components/site/SiteLayout";
+import heroImg from "@/assets/hero-ai.jpg";
+import founder from "@/assets/founder.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
+      { name: "description", content: "Global technology innovation company building AI, software, data, and digital transformation solutions, training 40,000+ across Nigeria." },
+      { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
+      { property: "og:description", content: "AI, software engineering, data science, cybersecurity, EdTech, and training." },
+      { property: "og:url", content: "/" },
     ],
+    links: [{ rel: "canonical", href: "/" }],
   }),
-  component: Index,
+  component: HomePage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const solutions = [
+  { icon: GraduationCap, title: "EdTech Platform", desc: "Student management, learning portals, AI-powered education systems." },
+  { icon: Code2, title: "Software Engineering", desc: "Enterprise applications, ERP, mobile apps, and SmartPractice Pro." },
+  { icon: Brain, title: "Data Science & AI", desc: "Machine learning, predictive models, automation, research analytics." },
+  { icon: BarChart3, title: "Business Analytics", desc: "Dashboards, BI systems, data visualization, decision intelligence." },
+  { icon: ShieldCheck, title: "Cybersecurity", desc: "Risk assessment, secure architecture, incident response, training." },
+  { icon: Database, title: "Digital Transformation", desc: "AI strategy, process automation, end-to-end technology consulting." },
+];
+
+const trust = [
+  { v: "20+", l: "Years of Experience" },
+  { v: "40,000+", l: "Professionals Trained" },
+  { v: "22+", l: "States Impacted" },
+  { v: "150+", l: "Projects Delivered" },
+];
+
+const courses = [
+  "Software Engineering", "Cybersecurity", "Data Science", "Data Analytics",
+  "UI/UX Design", "Cloud Computing", "AI Prompt Engineering", "AI Automation",
+  "Digital Marketing", "Product Management", "Graphics Design", "Project Management",
+];
+
+function HomePage() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <SiteLayout>
+      {/* HERO */}
+      <section className="relative overflow-hidden surface-deep">
+        <img
+          src={heroImg}
+          alt=""
+          width={1920}
+          height={1280}
+          className="absolute inset-0 h-full w-full object-cover opacity-40 mix-blend-screen"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[color:var(--deep-2)]" />
+        <div className="container-x relative py-24 md:py-36">
+          <span className="eyebrow"><Sparkles className="h-3 w-3" /> Global Technology Innovation</span>
+          <h1 className="mt-6 font-display text-5xl md:text-7xl font-bold text-white leading-[1.02] max-w-5xl">
+            Empowering Minds, <span className="text-gradient">Driving Innovations</span>
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/80">
+            We build intelligent software, develop future technology leaders, and transform businesses through AI,
+            software engineering, and digital innovation — from Abakaliki to the world.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link to="/solutions" className="btn-primary">Explore Solutions <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/academy" className="btn-accent">Learn Tech Skills</Link>
+            <Link to="/contact" className="btn-ghost-light">Partner With Us</Link>
+          </div>
+
+          {/* Trust strip */}
+          <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4">
+            {trust.map((t) => (
+              <div key={t.l} className="glass-card rounded-2xl p-5">
+                <div className="font-display text-3xl md:text-4xl font-bold text-white">{t.v}</div>
+                <div className="text-xs uppercase tracking-[0.16em] text-white/65 mt-1">{t.l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* CERTIFICATIONS BAR */}
+      <section className="border-y border-border bg-muted/40">
+        <div className="container-x py-8">
+          <div className="text-center text-xs uppercase tracking-[0.2em] text-muted-foreground font-semibold">
+            Globally certified — partnered with industry leaders
+          </div>
+          <div className="mt-4 flex flex-wrap justify-center gap-x-10 gap-y-3 text-foreground/80 font-display text-base md:text-lg font-semibold">
+            <span>Microsoft</span><span>IBM</span><span>Cisco</span><span>Meta</span>
+            <span>CompTIA</span><span>Coursera</span><span>Udemy</span><span>Google</span>
+          </div>
+        </div>
+      </section>
+
+      {/* SOLUTIONS */}
+      <section className="container-x py-24">
+        <div className="max-w-2xl">
+          <span className="eyebrow" style={{ color: "var(--deep)", background: "color-mix(in oklch, var(--deep) 8%, transparent)", borderColor: "color-mix(in oklch, var(--deep) 20%, transparent)" }}>
+            Technology Ecosystem
+          </span>
+          <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold">
+            A complete digital stack for the next generation of African and global enterprise.
+          </h2>
+          <p className="mt-4 text-muted-foreground text-lg">
+            Six integrated practice areas, one mission — build intelligent systems that solve real problems.
+          </p>
+        </div>
+
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {solutions.map(({ icon: Icon, title, desc }) => (
+            <Link
+              key={title}
+              to="/solutions"
+              className="group rounded-2xl border border-border bg-card p-7 shadow-card hover:-translate-y-1 hover:border-[color:var(--sky-bright)] transition-all"
+            >
+              <div className="h-12 w-12 rounded-xl grid place-items-center bg-gradient-to-br from-[color:var(--sky-bright)] to-[color:var(--deep)] text-white shadow-glow">
+                <Icon className="h-6 w-6" />
+              </div>
+              <h3 className="mt-5 font-display text-xl font-semibold">{title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{desc}</p>
+              <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--deep)] group-hover:gap-2.5 transition-all">
+                Learn more <ArrowRight className="h-4 w-4" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* ACADEMY PREVIEW */}
+      <section className="bg-muted/40 border-y border-border">
+        <div className="container-x py-24 grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+          <div>
+            <span className="eyebrow" style={{ color: "var(--ember)", background: "color-mix(in oklch, var(--ember) 10%, transparent)", borderColor: "color-mix(in oklch, var(--ember) 25%, transparent)" }}>
+              Tech Skills Academy
+            </span>
+            <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold">
+              Master the skills the future is hiring for.
+            </h2>
+            <p className="mt-4 text-muted-foreground text-lg">
+              Our hands-on curriculum spans software, data, cloud, design, security, and AI — taught by practitioners,
+              built for real careers.
+            </p>
+            <Link to="/academy" className="mt-7 btn-accent inline-flex">
+              Browse Courses <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {courses.map((c) => (
+              <div key={c} className="rounded-xl border border-border bg-card px-4 py-3.5 text-sm font-medium shadow-card">
+                {c}
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* FOUNDER SPOTLIGHT */}
+      <section className="container-x py-24 grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
+        <div className="relative">
+          <div className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-[color:var(--sky-bright)] to-[color:var(--ember)] opacity-30 blur-2xl" />
+          <img
+            src={founder.url}
+            alt="Mr. Christian Akpan, Founder & CEO of Geekie I-Solutions"
+            loading="lazy"
+            className="relative rounded-3xl shadow-card object-cover w-full aspect-[4/5]"
+          />
+        </div>
+        <div>
+          <span className="eyebrow"><Award className="h-3 w-3" /> Leadership</span>
+          <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold">Mr. Christian Akpan</h2>
+          <div className="mt-2 text-[color:var(--deep)] font-semibold">Founder &amp; Chief Executive Officer</div>
+          <p className="mt-5 text-muted-foreground text-lg leading-relaxed">
+            Technology entrepreneur, software engineer, data scientist, and AI specialist. Two decades of practice;
+            40,000+ professionals trained. Mission: use technology to create opportunity and accelerate Africa's
+            digital transformation.
+          </p>
+          <ul className="mt-6 grid sm:grid-cols-2 gap-2 text-sm">
+            {["AI & Machine Learning", "Software Engineering", "Data Science", "Cybersecurity", "Cloud Computing", "Research & Strategy"].map((s) => (
+              <li key={s} className="flex items-center gap-2"><CheckCircle2 className="h-4 w-4 text-[color:var(--ember)]" /> {s}</li>
+            ))}
+          </ul>
+          <Link to="/founder" className="mt-7 inline-flex btn-primary">Read Full Profile <ArrowRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
+      {/* CTA BAND */}
+      <section className="container-x pb-24">
+        <div className="surface-deep rounded-3xl overflow-hidden relative px-8 md:px-14 py-14 md:py-20 shadow-glow">
+          <div className="absolute -top-20 -right-20 h-72 w-72 rounded-full bg-[color:var(--ember)] opacity-30 blur-3xl" />
+          <div className="absolute -bottom-20 -left-20 h-72 w-72 rounded-full bg-[color:var(--sky-bright)] opacity-30 blur-3xl" />
+          <div className="relative grid lg:grid-cols-[1.4fr_1fr] gap-8 items-center">
+            <div>
+              <h2 className="font-display text-3xl md:text-5xl font-bold text-white">
+                Ready to build something the world will use?
+              </h2>
+              <p className="mt-4 text-white/75 max-w-xl text-lg">
+                Whether you need a product, a partner, or a pipeline of talent — let's talk.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3 lg:justify-end">
+              <Link to="/contact" className="btn-accent">Start a Project</Link>
+              <Link to="/academy" className="btn-ghost-light">Train Your Team</Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* IMPACT */}
+      <section className="container-x pb-24 grid md:grid-cols-3 gap-5">
+        {[
+          { icon: Users, t: "40,000+ trained", d: "Students, professionals, entrepreneurs, and organisations across Nigeria." },
+          { icon: MapPin, t: "22+ states impacted", d: "Programs delivered nationwide, with growing reach across Africa." },
+          { icon: Award, t: "Globally certified", d: "Aligned with Microsoft, IBM, Cisco, Meta, CompTIA, Coursera, Udemy." },
+        ].map(({ icon: Icon, t, d }) => (
+          <div key={t} className="rounded-2xl border border-border bg-card p-7 shadow-card">
+            <Icon className="h-6 w-6 text-[color:var(--ember)]" />
+            <div className="mt-4 font-display text-xl font-semibold">{t}</div>
+            <p className="mt-2 text-sm text-muted-foreground">{d}</p>
+          </div>
+        ))}
+      </section>
+    </SiteLayout>
   );
 }
