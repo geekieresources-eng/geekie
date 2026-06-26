@@ -1,0 +1,24 @@
+# Geekie I-Solutions Limited
+
+> A global technology innovation company building AI, software, data, cybersecurity, EdTech, and digital transformation solutions, and training future-ready talent across Africa.
+
+Geekie I-Solutions Limited is headquartered in Abakaliki, Ebonyi State, Nigeria. Founded and led by Mr. Christian Akpan, the company has trained more than 40,000 professionals across 22+ states and delivers enterprise software, AI systems, and consulting to clients worldwide.
+
+## Pages
+
+- [Home](/): Company overview, solutions, and impact.
+- [About](/about): Company mission, vision, and values.
+- [Founder](/founder): Profile of Mr. Christian Akpan, Founder & CEO.
+- [Leadership](/leadership): Board of Directors, Advisory Board, and Leadership Team.
+- [Solutions](/solutions): EdTech, software engineering, data science & AI, business analytics, cybersecurity, and digital transformation consulting.
+- [Academy](/academy): Tech Skills Academy with 13 industry-aligned courses.
+- [Careers](/careers): Jobs, internships, and graduate programs.
+- [Contact](/contact): Address, email, and contact form.
+
+## Legal
+
+- [Privacy Policy](/privacy)
+- [Terms & Conditions](/terms)
+- [Cookie Policy](/cookies)
+- [FAQ](/faq)
+- [Sitemap](/sitemap)
