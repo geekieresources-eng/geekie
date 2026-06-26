@@ -11,23 +11,45 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import logo from "@/assets/geekie-logo.png.asset.json";
+
+const ORG_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Geekie I-Solutions Limited",
+  url: "/",
+  logo: logo.url,
+  slogan: "Empowering Minds, Driving Innovations",
+  description:
+    "A global technology innovation company providing AI, software engineering, data science, cybersecurity, EdTech, and digital transformation solutions.",
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "No 23 Ezza Road, Opp WDC",
+    addressLocality: "Abakaliki",
+    addressRegion: "Ebonyi State",
+    addressCountry: "NG",
+  },
+  email: "geekiesolutions@gmail.com",
+  sameAs: [
+    "https://www.linkedin.com/",
+    "https://twitter.com/",
+    "https://facebook.com/",
+    "https://instagram.com/",
+    "https://youtube.com/",
+  ],
+};
 
 function NotFoundComponent() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-7xl font-bold text-foreground">404</h1>
-        <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
+        <h1 className="font-display text-7xl font-bold text-gradient">404</h1>
+        <h2 className="mt-4 text-xl font-semibold">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           The page you're looking for doesn't exist or has been moved.
         </p>
         <div className="mt-6">
-          <Link
-            to="/"
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Go home
-          </Link>
+          <Link to="/" className="btn-primary">Back to home</Link>
         </div>
       </div>
     </div>
@@ -44,26 +66,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
-        </h1>
+        <h1 className="text-xl font-semibold tracking-tight">This page didn't load</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          Something went wrong on our end. Please try again or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+            onClick={() => { router.invalidate(); reset(); }}
+            className="btn-primary"
           >
             Try again
           </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
+          <a href="/" className="btn-ghost-light" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
             Go home
           </a>
         </div>
@@ -77,19 +91,34 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Lovable App" },
-      { name: "description", content: "Lovable Generated Project" },
-      { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Lovable App" },
-      { property: "og:description", content: "Lovable Generated Project" },
+      { title: "Geekie I-Solutions Limited — Empowering Minds, Driving Innovations" },
+      {
+        name: "description",
+        content:
+          "Geekie I-Solutions Limited is a global technology innovation company building AI, software, data, and digital transformation solutions, and training future-ready talent across Africa.",
+      },
+      { name: "author", content: "Geekie I-Solutions Limited" },
+      { name: "keywords", content: "Geekie I-Solutions, Christian Akpan, AI Nigeria, software engineering, data science, cybersecurity, EdTech, tech training, digital transformation, Abakaliki" },
+      { name: "theme-color", content: "#1a2a6c" },
+      { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-      { name: "twitter:site", content: "@Lovable" },
+      { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
+      { property: "og:description", content: "Global technology innovation company. AI, software, data, and digital transformation." },
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@GeekieISolutions" },
     ],
     links: [
+      { rel: "stylesheet", href: appCss },
+      { rel: "icon", href: logo.url },
+      { rel: "apple-touch-icon", href: logo.url },
+      { rel: "preconnect", href: "https://fonts.googleapis.com" },
+      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" },
+    ],
+    scripts: [
       {
-        rel: "stylesheet",
-        href: appCss,
+        type: "application/ld+json",
+        children: JSON.stringify(ORG_JSONLD),
       },
     ],
   }),
@@ -115,10 +144,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
-
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
     </QueryClientProvider>
   );

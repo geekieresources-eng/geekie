@@ -1,0 +1,109 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { SiteLayout } from "@/components/site/SiteLayout";
+import { PageHeader } from "@/components/site/PageHeader";
+import { Mail, MapPin, Linkedin, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { useState } from "react";
+
+export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact — Geekie I-Solutions" },
+      { name: "description", content: "Get in touch with Geekie I-Solutions Limited. Abakaliki, Ebonyi State, Nigeria. geekiesolutions@gmail.com." },
+      { property: "og:title", content: "Contact Geekie I-Solutions" },
+      { property: "og:description", content: "Talk to us about projects, training, and partnerships." },
+      { property: "og:url", content: "/contact" },
+    ],
+    links: [{ rel: "canonical", href: "/contact" }],
+  }),
+  component: ContactPage,
+});
+
+function ContactPage() {
+  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const onSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const url = `mailto:geekiesolutions@gmail.com?subject=${encodeURIComponent(
+      form.subject || "Website enquiry",
+    )}&body=${encodeURIComponent(
+      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
+    )}`;
+    window.location.href = url;
+  };
+
+  return (
+    <SiteLayout>
+      <PageHeader
+        eyebrow="Contact"
+        title={<>Let's <span className="text-gradient">build something</span> together.</>}
+        description="Projects, partnerships, training, press, or careers — we'd love to hear from you."
+      />
+
+      <section className="container-x py-16 grid lg:grid-cols-[1fr_1.4fr] gap-10">
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+            <MapPin className="h-5 w-5 text-[color:var(--ember)]" />
+            <div className="mt-3 font-display text-lg font-semibold">Visit us</div>
+            <p className="mt-1 text-sm text-muted-foreground">
+              No 23 Ezza Road, Opp WDC,<br />Abakaliki, Ebonyi State, Nigeria
+            </p>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+            <Mail className="h-5 w-5 text-[color:var(--ember)]" />
+            <div className="mt-3 font-display text-lg font-semibold">Email</div>
+            <a className="mt-1 inline-block text-sm text-[color:var(--deep)] font-medium" href="mailto:geekiesolutions@gmail.com">
+              geekiesolutions@gmail.com
+            </a>
+          </div>
+          <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">Follow us</div>
+            <div className="mt-4 flex gap-3">
+              {[Linkedin, Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
+                <a key={i} href="#" aria-label="Social" className="h-10 w-10 rounded-full grid place-items-center border border-border hover:bg-muted">
+                  <Icon className="h-4 w-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <form onSubmit={onSubmit} className="rounded-2xl border border-border bg-card p-7 shadow-card space-y-4">
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Your name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
+            <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
+          </div>
+          <Field label="Subject" value={form.subject} onChange={(v) => setForm({ ...form, subject: v })} />
+          <div>
+            <label className="text-sm font-medium">Message</label>
+            <textarea
+              required
+              rows={6}
+              value={form.message}
+              onChange={(e) => setForm({ ...form, message: e.target.value })}
+              className="mt-1 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--sky-bright)]"
+              placeholder="Tell us about your project, programme, or enquiry…"
+            />
+          </div>
+          <button type="submit" className="btn-primary"><Mail className="h-4 w-4" /> Send message</button>
+          <p className="text-xs text-muted-foreground">Submitting opens your email client. Live form submission will be enabled when backend services go live.</p>
+        </form>
+      </section>
+    </SiteLayout>
+  );
+}
+
+function Field({
+  label, value, onChange, type = "text", required,
+}: { label: string; value: string; onChange: (v: string) => void; type?: string; required?: boolean }) {
+  return (
+    <div>
+      <label className="text-sm font-medium">{label}</label>
+      <input
+        type={type}
+        required={required}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-[color:var(--sky-bright)]"
+      />
+    </div>
+  );
+}
