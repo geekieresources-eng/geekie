@@ -5,7 +5,6 @@ import { Mail, MapPin, Loader2, CheckCircle2 } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { useState } from "react";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -23,14 +22,26 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const onSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const url = `mailto:geekiesolutions@gmail.com?subject=${encodeURIComponent(
-      form.subject || "Website enquiry",
-    )}&body=${encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
-    )}`;
-    window.location.href = url;
+    setStatus("loading");
+    setErrorMsg(null);
+    const { error } = await supabase.from("contact_messages").insert({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim() || null,
+      message: form.message.trim(),
+    });
+    if (error) {
+      setStatus("error");
+      setErrorMsg(error.message);
+      return;
+    }
+    setStatus("success");
+    setForm({ name: "", email: "", subject: "", message: "" });
   };
 
   return (
