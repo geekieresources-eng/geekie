@@ -1,21 +1,47 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, X, ChevronDown } from "lucide-react";
 import logo from "@/assets/geekie-logo.png.asset.json";
 
-const links = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/solutions", label: "Solutions" },
-  { to: "/academy", label: "Academy" },
-  { to: "/founder", label: "Founder" },
-  { to: "/leadership", label: "Leadership" },
-  { to: "/careers", label: "Careers" },
-  { to: "/contact", label: "Contact" },
-] as const;
+type NavLeaf = { to: string; label: string; hash?: string };
+type NavItem = { label: string; to?: string } | { label: string; children: NavLeaf[] };
+
+const nav: NavItem[] = [
+  { label: "Home", to: "/" },
+  { label: "About", to: "/about" },
+  {
+    label: "Solutions",
+    children: [
+      { to: "/solutions", label: "All Solutions" },
+      { to: "/edtech", label: "EdTech Services" },
+      { to: "/research", label: "Academic Research" },
+      { to: "/consultancy", label: "Consultancy Services" },
+    ],
+  },
+  { label: "Academy", to: "/academy" },
+  {
+    label: "Leadership",
+    children: [
+      { to: "/founder", label: "Founder" },
+      { to: "/leadership", label: "Leadership Team" },
+    ],
+  },
+  {
+    label: "Company",
+    children: [
+      { to: "/careers", label: "Careers" },
+      { to: "/testimonials", label: "Testimonials" },
+      { to: "/gallery", label: "Gallery" },
+      { to: "/faq", label: "FAQ" },
+    ],
+  },
+  { label: "Contact", to: "/contact" },
+];
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
       <div className="container-x flex h-16 items-center justify-between">
@@ -27,17 +53,46 @@ export function SiteNav() {
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-7">
-          {links.map((l) => (
-            <Link
-              key={l.to}
-              to={l.to}
-              className="text-sm font-medium text-foreground/75 hover:text-foreground transition-colors"
-              activeProps={{ className: "text-foreground" }}
-            >
-              {l.label}
-            </Link>
-          ))}
+        <nav className="hidden lg:flex items-center gap-1">
+          {nav.map((item) => {
+            if ("to" in item && item.to) {
+              return (
+                <Link
+                  key={item.label}
+                  to={item.to}
+                  className="px-3 py-2 text-sm font-medium text-foreground/75 hover:text-foreground transition-colors rounded-md"
+                  activeProps={{ className: "text-foreground" }}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+            const children = (item as { children: NavLeaf[] }).children;
+            return (
+              <div key={item.label} className="relative group">
+                <button
+                  type="button"
+                  className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-foreground/75 hover:text-foreground transition-colors rounded-md"
+                >
+                  {item.label}
+                  <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
+                </button>
+                <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all absolute top-full left-0 pt-2 min-w-[220px]">
+                  <div className="rounded-xl border border-border bg-popover shadow-card overflow-hidden p-1.5">
+                    {children.map((c) => (
+                      <Link
+                        key={c.to + c.label}
+                        to={c.to}
+                        className="block px-3 py-2 text-sm rounded-md hover:bg-muted text-foreground/80 hover:text-foreground"
+                      >
+                        {c.label}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="hidden lg:flex items-center gap-3">
@@ -56,16 +111,48 @@ export function SiteNav() {
       {open && (
         <div className="lg:hidden border-t border-border bg-background">
           <div className="container-x py-4 flex flex-col gap-1">
-            {links.map((l) => (
-              <Link
-                key={l.to}
-                to={l.to}
-                onClick={() => setOpen(false)}
-                className="py-2 text-sm font-medium text-foreground/80"
-              >
-                {l.label}
-              </Link>
-            ))}
+            {nav.map((item) => {
+              if ("to" in item && item.to) {
+                return (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className="py-2 text-sm font-medium text-foreground/85"
+                  >
+                    {item.label}
+                  </Link>
+                );
+              }
+              const children = (item as { children: NavLeaf[] }).children;
+              const isOpen = openGroup === item.label;
+              return (
+                <div key={item.label} className="border-b border-border/60 last:border-0">
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroup(isOpen ? null : item.label)}
+                    className="w-full flex items-center justify-between py-2 text-sm font-medium text-foreground/85"
+                  >
+                    {item.label}
+                    <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                  </button>
+                  {isOpen && (
+                    <div className="pl-3 pb-2 flex flex-col gap-1">
+                      {children.map((c) => (
+                        <Link
+                          key={c.to + c.label}
+                          to={c.to}
+                          onClick={() => setOpen(false)}
+                          className="py-1.5 text-sm text-foreground/70"
+                        >
+                          {c.label}
+                        </Link>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
             <Link to="/academy" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
               Start Learning
             </Link>

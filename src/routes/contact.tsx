@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { Mail, MapPin, Linkedin, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/social";
 import { useState } from "react";
 
 export const Route = createFileRoute("/contact")({
@@ -57,8 +58,15 @@ function ContactPage() {
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">Follow us</div>
             <div className="mt-4 flex gap-3">
-              {[Linkedin, Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-                <a key={i} href="#" aria-label="Social" className="h-10 w-10 rounded-full grid place-items-center border border-border hover:bg-muted">
+              {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className="h-10 w-10 rounded-full grid place-items-center border border-border hover:bg-muted text-foreground/80 hover:text-foreground transition-colors"
+                >
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
