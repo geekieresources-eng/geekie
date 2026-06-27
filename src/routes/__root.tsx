@@ -31,11 +31,11 @@ const ORG_JSONLD = {
   },
   email: "geekiesolutions@gmail.com",
   sameAs: [
-    "https://www.linkedin.com/",
-    "https://twitter.com/",
-    "https://facebook.com/",
-    "https://instagram.com/",
-    "https://youtube.com/",
+    "https://www.facebook.com/GeekieSolutionsLimited",
+    "https://www.instagram.com/geekie.solutionsltd",
+    "https://www.x.com/GeekieResources",
+    "https://www.linkedin.com/in/christian-akpan-45a04716",
+    "https://www.youtube.com/@ChristianAkpanHub",
   ],
 };
 

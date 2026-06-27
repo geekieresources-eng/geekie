@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { Mail, MapPin, Linkedin, Facebook, Instagram, Twitter, Youtube } from "lucide-react";
+import { Mail, MapPin, Loader2, CheckCircle2 } from "lucide-react";
+import { SOCIAL_LINKS } from "@/lib/social";
 import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
@@ -20,14 +22,26 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
-  const onSubmit = (e: React.FormEvent) => {
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const url = `mailto:geekiesolutions@gmail.com?subject=${encodeURIComponent(
-      form.subject || "Website enquiry",
-    )}&body=${encodeURIComponent(
-      `Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`,
-    )}`;
-    window.location.href = url;
+    setStatus("loading");
+    setErrorMsg(null);
+    const { error } = await supabase.from("contact_messages").insert({
+      name: form.name.trim(),
+      email: form.email.trim(),
+      subject: form.subject.trim() || null,
+      message: form.message.trim(),
+    });
+    if (error) {
+      setStatus("error");
+      setErrorMsg(error.message);
+      return;
+    }
+    setStatus("success");
+    setForm({ name: "", email: "", subject: "", message: "" });
   };
 
   return (
@@ -57,8 +71,15 @@ function ContactPage() {
           <div className="rounded-2xl border border-border bg-card p-6 shadow-card">
             <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">Follow us</div>
             <div className="mt-4 flex gap-3">
-              {[Linkedin, Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-                <a key={i} href="#" aria-label="Social" className="h-10 w-10 rounded-full grid place-items-center border border-border hover:bg-muted">
+              {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+                <a
+                  key={name}
+                  href={href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={name}
+                  className="h-10 w-10 rounded-full grid place-items-center border border-border hover:bg-muted text-foreground/80 hover:text-foreground transition-colors"
+                >
                   <Icon className="h-4 w-4" />
                 </a>
               ))}
@@ -83,8 +104,21 @@ function ContactPage() {
               placeholder="Tell us about your project, programme, or enquiry…"
             />
           </div>
-          <button type="submit" className="btn-primary"><Mail className="h-4 w-4" /> Send message</button>
-          <p className="text-xs text-muted-foreground">Submitting opens your email client. Live form submission will be enabled when backend services go live.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="submit" disabled={status === "loading"} className="btn-primary disabled:opacity-60">
+              {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+              {status === "loading" ? "Sending…" : "Send message"}
+            </button>
+            {status === "success" && (
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--deep)]">
+                <CheckCircle2 className="h-4 w-4 text-[color:var(--ember)]" /> Thanks — we'll get back to you shortly.
+              </span>
+            )}
+            {status === "error" && (
+              <span className="text-sm text-destructive">Couldn't send: {errorMsg ?? "please try again."}</span>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">We typically respond within one business day.</p>
         </form>
       </section>
     </SiteLayout>

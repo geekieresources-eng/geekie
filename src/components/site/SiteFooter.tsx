@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Linkedin, Facebook, Instagram, Twitter, Youtube, Mail, MapPin } from "lucide-react";
+import { Mail, MapPin } from "lucide-react";
 import logo from "@/assets/geekie-logo.png.asset.json";
+import { SOCIAL_LINKS } from "@/lib/social";
 
 const cols = [
   {
@@ -10,6 +11,8 @@ const cols = [
       { to: "/founder", label: "Founder" },
       { to: "/leadership", label: "Leadership" },
       { to: "/careers", label: "Careers" },
+      { to: "/testimonials", label: "Testimonials" },
+      { to: "/gallery", label: "Gallery" },
       { to: "/contact", label: "Contact" },
     ],
   },
@@ -17,11 +20,11 @@ const cols = [
     title: "Solutions",
     links: [
       { to: "/solutions", label: "Overview" },
-      { to: "/solutions", label: "EdTech Platform", hash: "edtech" },
+      { to: "/edtech", label: "EdTech Services" },
+      { to: "/research", label: "Academic Research" },
+      { to: "/consultancy", label: "Consultancy Services" },
       { to: "/solutions", label: "Software Engineering", hash: "software" },
       { to: "/solutions", label: "Data Science & AI", hash: "ai" },
-      { to: "/solutions", label: "Business Analytics", hash: "analytics" },
-      { to: "/solutions", label: "Digital Transformation", hash: "consulting" },
     ],
   },
   {
@@ -68,8 +71,15 @@ export function SiteFooter() {
             </a>
           </div>
           <div className="mt-6 flex gap-3">
-            {[Linkedin, Facebook, Instagram, Twitter, Youtube].map((Icon, i) => (
-              <a key={i} href="#" aria-label="Social" className="h-9 w-9 rounded-full grid place-items-center border border-white/15 text-white/80 hover:bg-white/10 transition-colors">
+            {SOCIAL_LINKS.map(({ name, href, icon: Icon }) => (
+              <a
+                key={name}
+                href={href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={name}
+                className="h-9 w-9 rounded-full grid place-items-center border border-white/15 text-white/80 hover:bg-white/10 hover:text-white transition-colors"
+              >
                 <Icon className="h-4 w-4" />
               </a>
             ))}
