@@ -9,21 +9,31 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as TestimonialsRouteImport } from './routes/testimonials'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as SolutionsRouteImport } from './routes/solutions'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SitemapRouteImport } from './routes/sitemap'
+import { Route as ResearchRouteImport } from './routes/research'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LeadershipRouteImport } from './routes/leadership'
+import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as FounderRouteImport } from './routes/founder'
 import { Route as FaqRouteImport } from './routes/faq'
+import { Route as EdtechRouteImport } from './routes/edtech'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as ConsultancyRouteImport } from './routes/consultancy'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
 
+const TestimonialsRoute = TestimonialsRouteImport.update({
+  id: '/testimonials',
+  path: '/testimonials',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TermsRoute = TermsRouteImport.update({
   id: '/terms',
   path: '/terms',
@@ -44,6 +54,11 @@ const SitemapRoute = SitemapRouteImport.update({
   path: '/sitemap',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResearchRoute = ResearchRouteImport.update({
+  id: '/research',
+  path: '/research',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
@@ -52,6 +67,11 @@ const PrivacyRoute = PrivacyRouteImport.update({
 const LeadershipRoute = LeadershipRouteImport.update({
   id: '/leadership',
   path: '/leadership',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GalleryRoute = GalleryRouteImport.update({
+  id: '/gallery',
+  path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FounderRoute = FounderRouteImport.update({
@@ -64,6 +84,11 @@ const FaqRoute = FaqRouteImport.update({
   path: '/faq',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EdtechRoute = EdtechRouteImport.update({
+  id: '/edtech',
+  path: '/edtech',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const CookiesRoute = CookiesRouteImport.update({
   id: '/cookies',
   path: '/cookies',
@@ -72,6 +97,11 @@ const CookiesRoute = CookiesRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConsultancyRoute = ConsultancyRouteImport.update({
+  id: '/consultancy',
+  path: '/consultancy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CareersRoute = CareersRouteImport.update({
@@ -100,32 +130,42 @@ export interface FileRoutesByFullPath {
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
   '/careers': typeof CareersRoute
+  '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/gallery': typeof GalleryRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
+  '/research': typeof ResearchRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
+  '/testimonials': typeof TestimonialsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
   '/careers': typeof CareersRoute
+  '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/gallery': typeof GalleryRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
+  '/research': typeof ResearchRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
+  '/testimonials': typeof TestimonialsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -133,16 +173,21 @@ export interface FileRoutesById {
   '/about': typeof AboutRoute
   '/academy': typeof AcademyRoute
   '/careers': typeof CareersRoute
+  '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/gallery': typeof GalleryRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
+  '/research': typeof ResearchRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/solutions': typeof SolutionsRoute
   '/terms': typeof TermsRoute
+  '/testimonials': typeof TestimonialsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -151,48 +196,63 @@ export interface FileRouteTypes {
     | '/about'
     | '/academy'
     | '/careers'
+    | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/edtech'
     | '/faq'
     | '/founder'
+    | '/gallery'
     | '/leadership'
     | '/privacy'
+    | '/research'
     | '/sitemap'
     | '/sitemap.xml'
     | '/solutions'
     | '/terms'
+    | '/testimonials'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
     | '/academy'
     | '/careers'
+    | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/edtech'
     | '/faq'
     | '/founder'
+    | '/gallery'
     | '/leadership'
     | '/privacy'
+    | '/research'
     | '/sitemap'
     | '/sitemap.xml'
     | '/solutions'
     | '/terms'
+    | '/testimonials'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/academy'
     | '/careers'
+    | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/edtech'
     | '/faq'
     | '/founder'
+    | '/gallery'
     | '/leadership'
     | '/privacy'
+    | '/research'
     | '/sitemap'
     | '/sitemap.xml'
     | '/solutions'
     | '/terms'
+    | '/testimonials'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -200,20 +260,32 @@ export interface RootRouteChildren {
   AboutRoute: typeof AboutRoute
   AcademyRoute: typeof AcademyRoute
   CareersRoute: typeof CareersRoute
+  ConsultancyRoute: typeof ConsultancyRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
+  EdtechRoute: typeof EdtechRoute
   FaqRoute: typeof FaqRoute
   FounderRoute: typeof FounderRoute
+  GalleryRoute: typeof GalleryRoute
   LeadershipRoute: typeof LeadershipRoute
   PrivacyRoute: typeof PrivacyRoute
+  ResearchRoute: typeof ResearchRoute
   SitemapRoute: typeof SitemapRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   SolutionsRoute: typeof SolutionsRoute
   TermsRoute: typeof TermsRoute
+  TestimonialsRoute: typeof TestimonialsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/testimonials': {
+      id: '/testimonials'
+      path: '/testimonials'
+      fullPath: '/testimonials'
+      preLoaderRoute: typeof TestimonialsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/terms': {
       id: '/terms'
       path: '/terms'
@@ -242,6 +314,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SitemapRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/research': {
+      id: '/research'
+      path: '/research'
+      fullPath: '/research'
+      preLoaderRoute: typeof ResearchRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/privacy': {
       id: '/privacy'
       path: '/privacy'
@@ -254,6 +333,13 @@ declare module '@tanstack/react-router' {
       path: '/leadership'
       fullPath: '/leadership'
       preLoaderRoute: typeof LeadershipRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gallery': {
+      id: '/gallery'
+      path: '/gallery'
+      fullPath: '/gallery'
+      preLoaderRoute: typeof GalleryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/founder': {
@@ -270,6 +356,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FaqRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/edtech': {
+      id: '/edtech'
+      path: '/edtech'
+      fullPath: '/edtech'
+      preLoaderRoute: typeof EdtechRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/cookies': {
       id: '/cookies'
       path: '/cookies'
@@ -282,6 +375,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/consultancy': {
+      id: '/consultancy'
+      path: '/consultancy'
+      fullPath: '/consultancy'
+      preLoaderRoute: typeof ConsultancyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/careers': {
@@ -320,16 +420,21 @@ const rootRouteChildren: RootRouteChildren = {
   AboutRoute: AboutRoute,
   AcademyRoute: AcademyRoute,
   CareersRoute: CareersRoute,
+  ConsultancyRoute: ConsultancyRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
+  EdtechRoute: EdtechRoute,
   FaqRoute: FaqRoute,
   FounderRoute: FounderRoute,
+  GalleryRoute: GalleryRoute,
   LeadershipRoute: LeadershipRoute,
   PrivacyRoute: PrivacyRoute,
+  ResearchRoute: ResearchRoute,
   SitemapRoute: SitemapRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   SolutionsRoute: SolutionsRoute,
   TermsRoute: TermsRoute,
+  TestimonialsRoute: TestimonialsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
