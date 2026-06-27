@@ -104,8 +104,21 @@ function ContactPage() {
               placeholder="Tell us about your project, programme, or enquiry…"
             />
           </div>
-          <button type="submit" className="btn-primary"><Mail className="h-4 w-4" /> Send message</button>
-          <p className="text-xs text-muted-foreground">Submitting opens your email client. Live form submission will be enabled when backend services go live.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <button type="submit" disabled={status === "loading"} className="btn-primary disabled:opacity-60">
+              {status === "loading" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+              {status === "loading" ? "Sending…" : "Send message"}
+            </button>
+            {status === "success" && (
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--deep)]">
+                <CheckCircle2 className="h-4 w-4 text-[color:var(--ember)]" /> Thanks — we'll get back to you shortly.
+              </span>
+            )}
+            {status === "error" && (
+              <span className="text-sm text-destructive">Couldn't send: {errorMsg ?? "please try again."}</span>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">We typically respond within one business day.</p>
         </form>
       </section>
     </SiteLayout>
