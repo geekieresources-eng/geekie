@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { Menu, X, ChevronDown } from "lucide-react";
+import { Menu, X, ChevronDown, LayoutDashboard, LogIn } from "lucide-react";
 import logo from "@/assets/geekie-logo.png.asset.json";
+import { useAuth } from "@/hooks/use-auth";
 
 type NavLeaf = { to: string; label: string; hash?: string };
 type NavItem = { label: string; to?: string } | { label: string; children: NavLeaf[] };
@@ -41,6 +42,7 @@ const nav: NavItem[] = [
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const { user } = useAuth();
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -95,7 +97,16 @@ export function SiteNav() {
           })}
         </nav>
 
-        <div className="hidden lg:flex items-center gap-3">
+        <div className="hidden lg:flex items-center gap-2">
+          {user ? (
+            <Link to="/admin" className="btn-ghost-light text-xs" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
+              <LayoutDashboard className="h-3.5 w-3.5" /> Admin
+            </Link>
+          ) : (
+            <Link to="/auth" className="btn-ghost-light text-xs" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
+              <LogIn className="h-3.5 w-3.5" /> Sign in
+            </Link>
+          )}
           <Link to="/academy" className="btn-accent text-xs">Start Learning</Link>
         </div>
 
