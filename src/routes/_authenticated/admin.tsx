@@ -1,5 +1,5 @@
-import { createFileRoute, Link, Outlet, useRouter } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/react-router";
+import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/geekie-logo.png.asset.json";
@@ -9,6 +9,18 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  // Stricter, server-side role check runs before any admin route renders.
+  beforeLoad: async () => {
+    const { data: userData } = await supabase.auth.getUser();
+    if (!userData.user) throw redirect({ to: "/auth" });
+    const { data: role } = await supabase
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userData.user.id)
+      .eq("role", "admin")
+      .maybeSingle();
+    if (!role) throw redirect({ to: "/", search: { unauthorized: 1 } as never });
+  },
   component: AdminLayout,
 });
 
@@ -27,23 +39,13 @@ function AdminLayout() {
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
 
-  // Wait for role check
-  const [roleChecked, setRoleChecked] = useState(false);
-  useEffect(() => {
-    if (!loading && user) {
-      // small delay for the role query in useAuth
-      const t = setTimeout(() => setRoleChecked(true), 400);
-      return () => clearTimeout(t);
-    }
-  }, [loading, user]);
-
   const handleSignOut = async () => {
     setSigningOut(true);
     await supabase.auth.signOut();
     router.navigate({ to: "/auth", replace: true });
   };
 
-  if (loading || !roleChecked) {
+  if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -51,6 +53,7 @@ function AdminLayout() {
     );
   }
 
+  // Belt-and-braces client guard (route beforeLoad already enforced this)
   if (!isAdmin) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background px-4">
@@ -58,7 +61,7 @@ function AdminLayout() {
           <ShieldAlert className="h-10 w-10 mx-auto text-[color:var(--ember)]" />
           <h1 className="mt-4 font-display text-2xl font-bold">Access restricted</h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your account ({user?.email}) does not have admin privileges. Please contact a Geekie administrator to be granted the admin role.
+            Your account ({user?.email}) does not have admin privileges.
           </p>
           <button onClick={handleSignOut} className="btn-primary mt-6 mx-auto">
             <LogOut className="h-4 w-4" /> Sign out
