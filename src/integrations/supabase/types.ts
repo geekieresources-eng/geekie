@@ -140,6 +140,7 @@ export type Database = {
           id: string
           message: string
           name: string
+          organisation: string | null
           status: string
           subject: string | null
         }
@@ -149,6 +150,7 @@ export type Database = {
           id?: string
           message: string
           name: string
+          organisation?: string | null
           status?: string
           subject?: string | null
         }
@@ -158,6 +160,7 @@ export type Database = {
           id?: string
           message?: string
           name?: string
+          organisation?: string | null
           status?: string
           subject?: string | null
         }

@@ -21,7 +21,7 @@ export const Route = createFileRoute("/contact")({
 });
 
 function ContactPage() {
-  const [form, setForm] = useState({ name: "", email: "", subject: "", message: "" });
+  const [form, setForm] = useState({ name: "", email: "", organisation: "", subject: "", message: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -32,6 +32,7 @@ function ContactPage() {
     const { error } = await supabase.from("contact_messages").insert({
       name: form.name.trim(),
       email: form.email.trim(),
+      organisation: form.organisation.trim() || null,
       subject: form.subject.trim() || null,
       message: form.message.trim(),
     });
@@ -41,8 +42,9 @@ function ContactPage() {
       return;
     }
     setStatus("success");
-    setForm({ name: "", email: "", subject: "", message: "" });
+    setForm({ name: "", email: "", organisation: "", subject: "", message: "" });
   };
+
 
   return (
     <SiteLayout>
@@ -92,7 +94,11 @@ function ContactPage() {
             <Field label="Your name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
             <Field label="Email" type="email" value={form.email} onChange={(v) => setForm({ ...form, email: v })} required />
           </div>
-          <Field label="Subject" value={form.subject} onChange={(v) => setForm({ ...form, subject: v })} />
+          <div className="grid sm:grid-cols-2 gap-4">
+            <Field label="Organisation" value={form.organisation} onChange={(v) => setForm({ ...form, organisation: v })} />
+            <Field label="Subject" value={form.subject} onChange={(v) => setForm({ ...form, subject: v })} />
+          </div>
+
           <div>
             <label className="text-sm font-medium">Message</label>
             <textarea
