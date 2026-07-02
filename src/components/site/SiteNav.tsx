@@ -31,6 +31,7 @@ const nav: NavItem[] = [
     label: "Company",
     children: [
       { to: "/careers", label: "Careers" },
+      { to: "/blog", label: "AI Research Blog" },
       { to: "/testimonials", label: "Testimonials" },
       { to: "/gallery", label: "Gallery" },
       { to: "/faq", label: "FAQ" },

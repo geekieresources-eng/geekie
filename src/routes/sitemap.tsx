@@ -18,7 +18,7 @@ export const Route = createFileRoute("/sitemap")({
 const groups = [
   { t: "Company", l: [["/", "Home"], ["/about", "About Us"], ["/founder", "Founder"], ["/leadership", "Leadership"], ["/careers", "Careers"], ["/testimonials", "Testimonials"], ["/gallery", "Gallery"], ["/contact", "Contact"]] },
   { t: "Solutions", l: [["/solutions", "Solutions Overview"], ["/edtech", "EdTech Services"], ["/research", "Academic Research"], ["/consultancy", "Consultancy Services"]] },
-  { t: "Academy", l: [["/academy", "Tech Skills Academy"]] },
+  { t: "Academy", l: [["/academy", "Tech Skills Academy"], ["/blog", "AI Research Blog"]] },
   { t: "Legal", l: [["/privacy", "Privacy Policy"], ["/terms", "Terms & Conditions"], ["/cookies", "Cookie Policy"], ["/faq", "FAQ"]] },
 ] as const;
 
