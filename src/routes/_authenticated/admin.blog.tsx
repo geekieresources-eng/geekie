@@ -75,11 +75,11 @@ function AdminBlogPage() {
     const payload = {
       title: (editing.title ?? "").trim(),
       slug: (editing.slug ?? slugify(editing.title ?? "")).trim(),
-      category: (editing.category ?? "").trim() || null,
+      category: (editing.category ?? "").trim() || "General",
       excerpt: (editing.excerpt ?? "").trim() || null,
       content: editing.content ?? "",
       hero_image_url: (editing.hero_image_url ?? "").trim() || null,
-      tags: editing.tags && editing.tags.length ? editing.tags : null,
+      tags: editing.tags && editing.tags.length ? editing.tags : [],
       is_published: !!editing.is_published,
       published_at: editing.is_published ? (editing.published_at ?? new Date().toISOString()) : null,
     };
