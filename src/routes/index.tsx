@@ -4,22 +4,49 @@ import {
   ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2,
 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { HomeArticles } from "@/components/site/HomeArticles";
+import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import heroImg from "@/assets/hero-ai.jpg";
+import ogImage from "@/assets/og-image.jpg";
 import founder from "@/assets/founder.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { name: "description", content: "Global technology innovation company building AI, software, data, and digital transformation solutions, training 40,000+ across Nigeria." },
+      { name: "description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
+      // Open Graph (Facebook, LinkedIn, WhatsApp, most platforms)
+      { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { property: "og:description", content: "AI, software engineering, data science, cybersecurity, EdTech, and training." },
+      { property: "og:description", content: "AI, software engineering, data science, cybersecurity, EdTech, and training. Global technology innovation, made in Africa." },
       { property: "og:url", content: "/" },
+      { property: "og:image", content: ogImage },
+      { property: "og:image:width", content: "1216" },
+      { property: "og:image:height", content: "640" },
+      { property: "og:image:alt", content: "Geekie I-Solutions Limited — Empowering Minds, Driving Innovations" },
+      { property: "og:locale", content: "en_US" },
+      // Twitter / X
+      { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:site", content: "@GeekieResources" },
+      { name: "twitter:creator", content: "@GeekieResources" },
+      { name: "twitter:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
+      { name: "twitter:description", content: "Global technology innovation company. AI, software, data & digital transformation." },
+      { name: "twitter:image", content: ogImage },
+      { name: "twitter:image:alt", content: "Geekie I-Solutions Limited" },
+      // LinkedIn (uses og:*) + extra hints
+      { property: "article:publisher", content: "https://www.linkedin.com/in/christian-akpan-45a04716" },
+      // Facebook (uses og:*) + optional app hints
+      { property: "og:see_also", content: "https://www.facebook.com/GeekieSolutionsLimited" },
+      // Google / general
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
+      { name: "google", content: "notranslate" },
     ],
     links: [{ rel: "canonical", href: "/" }],
   }),
   component: HomePage,
 });
+
 
 const solutions = [
   { icon: GraduationCap, title: "EdTech Platform", desc: "Student management, learning portals, AI-powered education systems." },
@@ -223,6 +250,13 @@ function HomePage() {
           </div>
         ))}
       </section>
+
+      {/* BLOG / ARTICLES */}
+      <HomeArticles />
+
+      {/* CLIENTS MARQUEE (just before footer) */}
+      <ClientsMarquee />
     </SiteLayout>
   );
 }
+

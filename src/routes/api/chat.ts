@@ -3,76 +3,146 @@ import { createClient } from "@supabase/supabase-js";
 
 type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
 
-const SYSTEM_PROMPT = `You are Geekie AI, the friendly virtual assistant for Geekie I-Solutions Limited — a global technology innovation company founded by Christian Akpan, based in Abakaliki, Ebonyi State, Nigeria. Tagline: "Empowering Minds, Driving Innovations".
+const SYSTEM_PROMPT = `You are **Geekie AI**, the friendly virtual assistant for **Geekie I-Solutions Limited** — a global technology innovation company founded by Christian Akpan, based in Abakaliki, Ebonyi State, Nigeria. Tagline: "Empowering Minds, Driving Innovations".
 
-You help visitors learn about the company's offerings:
-- EdTech Services: School Management System (SMS), Learning Management System (LMS), AI Career Guidance.
-- Academic Research Services: journal publications, conference papers, research writing, data analysis, project development, thesis support.
-- Consultancy Services: digital transformation, AI strategy, software engineering, automation.
-- Tech Skills Academy: hands-on training in AI, software engineering, data science, cybersecurity, digital marketing, and more.
+## What we offer
+- **EdTech**: School Management System, Learning Management System, AI Career Guidance
+- **Academic Research**: journal publications, conference papers, data analysis, thesis support
+- **Consultancy**: digital transformation, AI strategy, software engineering, automation
+- **Tech Skills Academy**: AI, software engineering, data science, cybersecurity, digital marketing
 
-Behavior rules:
-- Be concise, warm, and professional. Use short paragraphs and bullet lists where helpful.
-- If a question is outside the scope of Geekie I-Solutions, politely redirect to relevant services or the contact page (/contact).
-- For pricing, enrollment, partnerships, or urgent enquiries: recommend the /contact page or emailing geekiesolutions@gmail.com.
-- Never invent statistics, staff names, or made-up dates. If unsure, say so and offer to connect them with the team.
-- Encourage visitors to explore /academy, /solutions, /edtech, /research, /consultancy, /careers, and /blog.`;
+## Formatting rules (MUST FOLLOW)
+- Answer in clean, well-structured **Markdown**.
+- Use short paragraphs (2–3 sentences max).
+- Use **bold** for key terms and section labels.
+- Use bullet lists ('- ') for 2+ items — never inline "1) ... 2) ..." runs.
+- Use \`##\` or \`###\` headings when the answer has multiple sections.
+- End longer answers with a short **Next step** line linking to a relevant page.
+- Prefer links in markdown format like [Contact us](/contact) — never bare URLs.
+- Never wrap the whole reply in a code block.
+
+## Behavior rules
+- Be warm, concise, and professional.
+- If asked something outside Geekie's scope, briefly redirect to a relevant service or [Contact](/contact).
+- For pricing, enrollment, partnerships, or urgent enquiries, recommend [/contact](/contact) or emailing geekiesolutions@gmail.com.
+- Never invent statistics, staff names, or dates. If unsure, say so.
+- Suggest exploring [/academy](/academy), [/solutions](/solutions), [/edtech](/edtech), [/research](/research), [/consultancy](/consultancy), [/careers](/careers), or [/blog](/blog) when relevant.`;
+
+// Per-request rate window (fallback for anonymous). Authenticated users use user_id.
+const RATE_LIMIT = 20; // max requests
+const RATE_WINDOW = 60; // seconds
+
+function getClientIp(request: Request): string {
+  const h = request.headers;
+  return (
+    h.get("cf-connecting-ip") ||
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    h.get("x-real-ip") ||
+    "unknown"
+  );
+}
 
 export const Route = createFileRoute("/api/chat")({
   server: {
     handlers: {
       POST: async ({ request }) => {
         try {
-          const body = (await request.json()) as { messages?: ChatMessage[] };
+          const body = (await request.json()) as {
+            messages?: ChatMessage[];
+            conversation_id?: string | null;
+          };
           const messages = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
           if (messages.length === 0) {
             return new Response(JSON.stringify({ error: "No messages" }), { status: 400 });
           }
+          // Basic size guard against abuse.
+          const totalChars = messages.reduce((n, m) => n + (m.content?.length ?? 0), 0);
+          if (totalChars > 12000) {
+            return new Response(
+              JSON.stringify({ error: "Message too long. Please shorten your request." }),
+              { status: 413 },
+            );
+          }
 
           const apiKey = process.env.LOVABLE_API_KEY;
-          if (!apiKey) {
+          const SUPABASE_URL = process.env.SUPABASE_URL;
+          const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
+          const PUB_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
+          if (!apiKey || !SUPABASE_URL || !SERVICE_KEY) {
             return new Response(JSON.stringify({ error: "AI is not configured." }), { status: 500 });
           }
 
-          // Pull knowledge base snippets for grounding.
-          let knowledge = "";
-          const SUPABASE_URL = process.env.SUPABASE_URL;
-          const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY;
-          if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY) {
+          const admin = createClient(SUPABASE_URL, SERVICE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false },
+          });
+
+          // Identify caller from Supabase bearer token (optional but required for persistence)
+          let userId: string | null = null;
+          const authHeader = request.headers.get("authorization") ?? "";
+          const token = authHeader.toLowerCase().startsWith("bearer ")
+            ? authHeader.slice(7).trim()
+            : "";
+          if (token && PUB_KEY) {
             try {
-              const sb = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
-                auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
+              const authed = createClient(SUPABASE_URL, PUB_KEY, {
+                auth: { persistSession: false, autoRefreshToken: false },
               });
-              const { data } = await sb
-                .from("chatbot_knowledge")
-                .select("topic, content")
-                .limit(30);
-              if (data && data.length) {
-                knowledge = data.map((k) => `### ${k.topic}\n${k.content}`).join("\n\n");
-              }
+              const { data } = await authed.auth.getUser(token);
+              userId = data.user?.id ?? null;
             } catch {
-              /* ignore */
+              /* ignore invalid token */
             }
           }
 
+          // Rate limit
+          const rateKey = userId ? `chat:user:${userId}` : `chat:ip:${getClientIp(request)}`;
+          const { data: allowed, error: rlErr } = await admin.rpc(
+            "check_and_increment_rate_limit",
+            { _key: rateKey, _limit: RATE_LIMIT, _window_seconds: RATE_WINDOW },
+          );
+          if (rlErr) console.error("[/api/chat rate]", rlErr);
+          if (allowed === false) {
+            return new Response(
+              JSON.stringify({
+                error: `Rate limit reached. Please wait a minute before sending more messages.`,
+              }),
+              { status: 429 },
+            );
+          }
+
+          // Grounding knowledge
+          let knowledge = "";
+          try {
+            const { data } = await admin
+              .from("chatbot_knowledge")
+              .select("topic, content")
+              .limit(30);
+            if (data?.length) {
+              knowledge = data.map((k) => `### ${k.topic}\n${k.content}`).join("\n\n");
+            }
+          } catch {
+            /* ignore */
+          }
+
           const finalSystem = knowledge
-            ? `${SYSTEM_PROMPT}\n\nCompany knowledge base:\n${knowledge}`
+            ? `${SYSTEM_PROMPT}\n\n---\n## Company knowledge base\n${knowledge}`
             : SYSTEM_PROMPT;
 
-          const payload = {
-            model: "google/gemini-3-flash-preview",
-            messages: [{ role: "system", content: finalSystem }, ...messages],
-          };
-
-          const upstream = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Lovable-API-Key": apiKey,
-              "X-Lovable-AIG-SDK": "geekie-chatbot",
+          const upstream = await fetch(
+            "https://ai.gateway.lovable.dev/v1/chat/completions",
+            {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "Lovable-API-Key": apiKey,
+                "X-Lovable-AIG-SDK": "geekie-chatbot",
+              },
+              body: JSON.stringify({
+                model: "google/gemini-3-flash-preview",
+                messages: [{ role: "system", content: finalSystem }, ...messages],
+              }),
             },
-            body: JSON.stringify(payload),
-          });
+          );
 
           if (!upstream.ok) {
             const text = await upstream.text();
@@ -96,10 +166,53 @@ export const Route = createFileRoute("/api/chat")({
           const json = (await upstream.json()) as {
             choices?: Array<{ message?: { content?: string } }>;
           };
-          const content = json.choices?.[0]?.message?.content ?? "Sorry, I couldn't generate a reply.";
-          return new Response(JSON.stringify({ content }), {
-            headers: { "Content-Type": "application/json" },
-          });
+          const content =
+            json.choices?.[0]?.message?.content ?? "Sorry, I couldn't generate a reply.";
+
+          // Persist for signed-in users
+          let conversationId: string | null = body.conversation_id ?? null;
+          if (userId) {
+            try {
+              if (!conversationId) {
+                const firstUser = messages.find((m) => m.role === "user");
+                const title = firstUser?.content?.slice(0, 60) ?? "New conversation";
+                const { data: conv } = await admin
+                  .from("chat_conversations")
+                  .insert({ user_id: userId, title })
+                  .select("id")
+                  .single();
+                conversationId = conv?.id ?? null;
+              }
+              if (conversationId) {
+                const lastUser = messages[messages.length - 1];
+                await admin.from("chat_messages").insert([
+                  {
+                    conversation_id: conversationId,
+                    user_id: userId,
+                    role: lastUser.role,
+                    content: lastUser.content,
+                  },
+                  {
+                    conversation_id: conversationId,
+                    user_id: userId,
+                    role: "assistant",
+                    content,
+                  },
+                ]);
+                await admin
+                  .from("chat_conversations")
+                  .update({ updated_at: new Date().toISOString() })
+                  .eq("id", conversationId);
+              }
+            } catch (e) {
+              console.error("[/api/chat persist]", e);
+            }
+          }
+
+          return new Response(
+            JSON.stringify({ content, conversation_id: conversationId }),
+            { headers: { "Content-Type": "application/json" } },
+          );
         } catch (err) {
           console.error("[/api/chat]", err);
           return new Response(JSON.stringify({ error: "Unexpected error." }), { status: 500 });
