@@ -12,6 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import logo from "@/assets/geekie-logo.png.asset.json";
+import ogImage from "@/assets/og-image.jpg";
+
 
 const ORG_JSONLD = {
   "@context": "https://schema.org",
@@ -104,10 +106,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
       { property: "og:description", content: "Global technology innovation company. AI, software, data, and digital transformation." },
+      { property: "og:image", content: ogImage },
+      { property: "og:image:width", content: "1216" },
+      { property: "og:image:height", content: "640" },
+      { property: "og:image:alt", content: "Geekie I-Solutions Limited" },
+      { property: "og:locale", content: "en_US" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@GeekieISolutions" },
+      { name: "twitter:site", content: "@GeekieResources" },
+      { name: "twitter:image", content: ogImage },
+      { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
     ],
     links: [
+
       { rel: "stylesheet", href: appCss },
       { rel: "icon", href: logo.url },
       { rel: "apple-touch-icon", href: logo.url },
