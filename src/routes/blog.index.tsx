@@ -17,7 +17,7 @@ type Post = {
   created_at: string;
 };
 
-export const Route = createFileRoute("/blog")({
+export const Route = createFileRoute("/blog/")({
   head: () => ({
     meta: [
       { title: "AI Research Blog — Geekie I-Solutions" },
