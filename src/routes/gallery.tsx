@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { GraduationCap, Hammer, Briefcase, Mic, Cpu, Camera } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { GraduationCap, Hammer, Briefcase, Mic, Cpu, Camera, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
