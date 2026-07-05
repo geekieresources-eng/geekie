@@ -57,9 +57,26 @@ const gradients = [
 
 const categories: Category[] = ["All", "Training Events", "Workshops", "Projects", "Conferences", "Technology Activities"];
 
+type DbItem = { id: string; title: string; description: string | null; image_url: string; category: string };
+
 function GalleryPage() {
   const [active, setActive] = useState<Category>("All");
-  const visible = active === "All" ? items : items.filter((i) => i.category === active);
+  const [dbItems, setDbItems] = useState<DbItem[] | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("gallery_items")
+      .select("id, title, description, image_url, category")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setDbItems((data as DbItem[]) ?? []));
+  }, []);
+
+  const visibleDb = dbItems ?? [];
+  const visiblePlaceholders = (dbItems && dbItems.length > 0) ? [] : items;
+  const filteredDb = active === "All" ? visibleDb : visibleDb.filter((i) => i.category === active);
+  const filteredPh = active === "All" ? visiblePlaceholders : visiblePlaceholders.filter((i) => i.category === active);
 
   return (
     <SiteLayout>
