@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
-  Quote, BookOpen, LogOut, ShieldAlert, Loader2,
+  Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon,
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin")({
@@ -31,6 +31,7 @@ const nav = [
   { to: "/admin/applications", label: "Job Applications", icon: Briefcase },
   { to: "/admin/jobs", label: "Job Postings", icon: FileText },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote },
+  { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { to: "/admin/blog", label: "Blog Posts", icon: BookOpen },
 ];
 

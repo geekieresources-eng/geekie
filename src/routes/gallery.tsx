@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { GraduationCap, Hammer, Briefcase, Mic, Cpu, Camera } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { GraduationCap, Hammer, Briefcase, Mic, Cpu, Camera, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -56,9 +57,26 @@ const gradients = [
 
 const categories: Category[] = ["All", "Training Events", "Workshops", "Projects", "Conferences", "Technology Activities"];
 
+type DbItem = { id: string; title: string; description: string | null; image_url: string; category: string };
+
 function GalleryPage() {
   const [active, setActive] = useState<Category>("All");
-  const visible = active === "All" ? items : items.filter((i) => i.category === active);
+  const [dbItems, setDbItems] = useState<DbItem[] | null>(null);
+
+  useEffect(() => {
+    supabase
+      .from("gallery_items")
+      .select("id, title, description, image_url, category")
+      .eq("is_published", true)
+      .order("sort_order", { ascending: true })
+      .order("created_at", { ascending: false })
+      .then(({ data }) => setDbItems((data as DbItem[]) ?? []));
+  }, []);
+
+  const visibleDb = dbItems ?? [];
+  const visiblePlaceholders = (dbItems && dbItems.length > 0) ? [] : items;
+  const filteredDb = active === "All" ? visibleDb : visibleDb.filter((i) => i.category === active);
+  const filteredPh = active === "All" ? visiblePlaceholders : visiblePlaceholders.filter((i) => i.category === active);
 
   return (
     <SiteLayout>
@@ -88,29 +106,48 @@ function GalleryPage() {
           })}
         </div>
 
-        <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visible.map((item, idx) => {
-            const Icon = categoryIcon[item.category];
-            return (
-              <figure key={item.title} className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card">
-                <div
-                  className="aspect-[4/3] relative grid place-items-center text-white"
-                  style={{ backgroundImage: gradients[idx % gradients.length] }}
-                >
-                  <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors" />
-                  <Icon className="relative h-14 w-14 opacity-90" />
-                  <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur text-[10px] uppercase tracking-[0.16em] font-semibold flex items-center gap-1.5">
-                    <Camera className="h-3 w-3" /> {item.category}
-                  </div>
+        {dbItems === null ? (
+          <div className="mt-8 flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        ) : (
+          <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {filteredDb.map((item) => (
+              <figure key={item.id} className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card">
+                <div className="aspect-[4/3] overflow-hidden bg-muted">
+                  <img src={item.image_url} alt={item.title} className="h-full w-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <figcaption className="p-5">
-                  <div className="font-display text-lg font-semibold">{item.title}</div>
-                  <p className="mt-1 text-sm text-muted-foreground">{item.caption}</p>
+                  <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-[color:var(--ember)]">{item.category}</div>
+                  <div className="mt-1 font-display text-lg font-semibold">{item.title}</div>
+                  {item.description && <p className="mt-1 text-sm text-muted-foreground">{item.description}</p>}
                 </figcaption>
               </figure>
-            );
-          })}
-        </div>
+            ))}
+            {filteredPh.map((item, idx) => {
+              const Icon = categoryIcon[item.category];
+              return (
+                <figure key={item.title} className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card">
+                  <div
+                    className="aspect-[4/3] relative grid place-items-center text-white"
+                    style={{ backgroundImage: gradients[idx % gradients.length] }}
+                  >
+                    <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors" />
+                    <Icon className="relative h-14 w-14 opacity-90" />
+                    <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur text-[10px] uppercase tracking-[0.16em] font-semibold flex items-center gap-1.5">
+                      <Camera className="h-3 w-3" /> {item.category}
+                    </div>
+                  </div>
+                  <figcaption className="p-5">
+                    <div className="font-display text-lg font-semibold">{item.title}</div>
+                    <p className="mt-1 text-sm text-muted-foreground">{item.caption}</p>
+                  </figcaption>
+                </figure>
+              );
+            })}
+            {filteredDb.length === 0 && filteredPh.length === 0 && (
+              <div className="col-span-full text-center py-16 text-muted-foreground text-sm">No photos in this category yet.</div>
+            )}
+          </div>
+        )}
       </section>
 
       <section className="container-x pb-24">
