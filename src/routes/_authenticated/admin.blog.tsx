@@ -54,7 +54,28 @@ function AdminBlogPage() {
   const [aiCategory, setAiCategory] = useState("AI & Innovation");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const runDraft = useServerFn(generateBlogDraft);
+
+  const uploadHero = async (file: File) => {
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("blog-images").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (upErr) throw upErr;
+      const { data, error } = await supabase.storage.from("blog-images").createSignedUrl(path, BLOG_SIGNED_TTL);
+      if (error) throw error;
+      setEditing((e) => ({ ...(e ?? EMPTY), hero_image_url: data.signedUrl }));
+      toast.success("Hero image uploaded");
+    } catch (e: any) {
+      toast.error(e.message ?? "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
 
   const load = () => {
     setLoading(true);
