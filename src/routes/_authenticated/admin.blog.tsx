@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { generateBlogDraft } from "@/lib/blog.functions";
-import { Loader2, Plus, Sparkles, Trash2, Edit3, Eye, EyeOff, X } from "lucide-react";
+import { Loader2, Plus, Sparkles, Trash2, Edit3, Eye, EyeOff, X, Upload, ImagePlus } from "lucide-react";
+import { toast } from "sonner";
+
+const BLOG_SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
 
 type Post = {
   id: string;
@@ -51,7 +54,28 @@ function AdminBlogPage() {
   const [aiCategory, setAiCategory] = useState("AI & Innovation");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
   const runDraft = useServerFn(generateBlogDraft);
+
+  const uploadHero = async (file: File) => {
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("blog-images").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (upErr) throw upErr;
+      const { data, error } = await supabase.storage.from("blog-images").createSignedUrl(path, BLOG_SIGNED_TTL);
+      if (error) throw error;
+      setEditing((e) => ({ ...(e ?? EMPTY), hero_image_url: data.signedUrl }));
+      toast.success("Hero image uploaded");
+    } catch (e: any) {
+      toast.error(e.message ?? "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
+
 
   const load = () => {
     setLoading(true);
@@ -288,11 +312,42 @@ function AdminBlogPage() {
                   }
                 />
               </div>
-              <Field
-                label="Hero image URL (optional)"
-                value={editing.hero_image_url ?? ""}
-                onChange={(v) => setEditing({ ...editing, hero_image_url: v })}
-              />
+              <div>
+                <label className="text-sm font-medium">Hero image</label>
+                <div className="mt-1 grid sm:grid-cols-[160px_1fr] gap-3 items-start">
+                  <div className="aspect-[16/10] rounded-lg border border-dashed border-border bg-muted/40 grid place-items-center overflow-hidden">
+                    {editing.hero_image_url ? (
+                      <img src={editing.hero_image_url} alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <ImagePlus className="h-6 w-6 text-muted-foreground" />
+                    )}
+                  </div>
+                  <div className="space-y-2">
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => e.target.files?.[0] && uploadHero(e.target.files[0])}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => fileRef.current?.click()}
+                      disabled={uploading}
+                      className="btn-ghost text-xs w-full justify-center"
+                    >
+                      {uploading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Upload className="h-3.5 w-3.5" />}
+                      {uploading ? "Uploading…" : "Upload hero image"}
+                    </button>
+                    <input
+                      value={editing.hero_image_url ?? ""}
+                      onChange={(e) => setEditing({ ...editing, hero_image_url: e.target.value })}
+                      placeholder="Or paste image URL"
+                      className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
               <div>
                 <label className="text-sm font-medium">Excerpt</label>
                 <textarea
