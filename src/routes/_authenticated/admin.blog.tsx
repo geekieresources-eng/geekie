@@ -1,9 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { generateBlogDraft } from "@/lib/blog.functions";
-import { Loader2, Plus, Sparkles, Trash2, Edit3, Eye, EyeOff, X } from "lucide-react";
+import { Loader2, Plus, Sparkles, Trash2, Edit3, Eye, EyeOff, X, Upload, ImagePlus } from "lucide-react";
+import { toast } from "sonner";
+
+const BLOG_SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
 
 type Post = {
   id: string;

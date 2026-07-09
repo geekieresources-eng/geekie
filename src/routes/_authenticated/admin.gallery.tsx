@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, ImagePlus } from "lucide-react";
+import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, ImagePlus, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/gallery")({
@@ -21,6 +21,13 @@ type Item = {
 };
 
 const CATEGORIES = ["Training Events", "Workshops", "Projects", "Conferences", "Technology Activities"];
+const SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
+
+async function signedUrlFor(path: string) {
+  const { data, error } = await supabase.storage.from("gallery").createSignedUrl(path, SIGNED_TTL);
+  if (error) throw error;
+  return data.signedUrl;
+}
 
 const empty: Omit<Item, "id" | "created_at" | "updated_at"> = {
   title: "",
@@ -36,6 +43,7 @@ function AdminGalleryPage() {
   const [editing, setEditing] = useState<Partial<Item> | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [dragId, setDragId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const load = async () => {
@@ -47,24 +55,23 @@ function AdminGalleryPage() {
     if (error) toast.error(error.message);
     setItems((data as Item[]) ?? []);
   };
-  useEffect(() => {
-    load();
-  }, []);
+  useEffect(() => { load(); }, []);
 
   const handleUpload = async (file: File) => {
     setUploading(true);
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error: upErr } = await supabase.storage.from("gallery").upload(path, file, { cacheControl: "3600", upsert: false });
-    if (upErr) {
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+      const { error: upErr } = await supabase.storage.from("gallery").upload(path, file, { cacheControl: "3600", upsert: false });
+      if (upErr) throw upErr;
+      const url = await signedUrlFor(path);
+      setEditing((e) => ({ ...(e ?? empty), image_url: url }));
+      toast.success("Image uploaded");
+    } catch (e: any) {
+      toast.error(e.message ?? "Upload failed");
+    } finally {
       setUploading(false);
-      toast.error(upErr.message);
-      return;
     }
-    const { data } = supabase.storage.from("gallery").getPublicUrl(path);
-    setEditing((e) => ({ ...(e ?? empty), image_url: data.publicUrl }));
-    setUploading(false);
-    toast.success("Image uploaded");
   };
 
   const save = async () => {
@@ -74,12 +81,16 @@ function AdminGalleryPage() {
       return;
     }
     setSaving(true);
+    const nextOrder =
+      editing.sort_order && editing.sort_order > 0
+        ? editing.sort_order
+        : (items && items.length ? Math.max(...items.map((i) => i.sort_order)) + 1 : 1);
     const payload = {
       title: editing.title.trim(),
       description: editing.description ?? null,
       image_url: editing.image_url.trim(),
       category: editing.category ?? "Training Events",
-      sort_order: Number(editing.sort_order) || 0,
+      sort_order: Number(nextOrder) || 0,
       is_published: !!editing.is_published,
     };
     const { error } = editing.id
@@ -105,12 +116,48 @@ function AdminGalleryPage() {
     load();
   };
 
+  const persistOrder = async (list: Item[]) => {
+    setItems(list);
+    // Assign sort_order = index+1 to each; batch updates
+    await Promise.all(
+      list.map((it, idx) =>
+        it.sort_order === idx + 1
+          ? Promise.resolve()
+          : supabase.from("gallery_items").update({ sort_order: idx + 1 }).eq("id", it.id)
+      )
+    );
+  };
+
+  const move = async (id: string, dir: -1 | 1) => {
+    if (!items) return;
+    const idx = items.findIndex((i) => i.id === id);
+    const j = idx + dir;
+    if (idx < 0 || j < 0 || j >= items.length) return;
+    const next = items.slice();
+    [next[idx], next[j]] = [next[j], next[idx]];
+    await persistOrder(next);
+  };
+
+  const onDrop = async (targetId: string) => {
+    if (!items || !dragId || dragId === targetId) return;
+    const from = items.findIndex((i) => i.id === dragId);
+    const to = items.findIndex((i) => i.id === targetId);
+    if (from < 0 || to < 0) return;
+    const next = items.slice();
+    const [moved] = next.splice(from, 1);
+    next.splice(to, 0, moved);
+    setDragId(null);
+    await persistOrder(next);
+  };
+
   return (
     <div>
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <h1 className="font-display text-3xl font-bold">Gallery</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Upload photos and organize them by category for the public <code>/gallery</code> page.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Upload photos, reorder them by drag & drop or with the arrow buttons, and organise by category.
+          </p>
         </div>
         <button className="btn-primary" onClick={() => setEditing({ ...empty })}>
           <Plus className="h-4 w-4" /> New photo
@@ -156,12 +203,10 @@ function AdminGalleryPage() {
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Category">
                   <select className="input" value={editing.category ?? "Training Events"} onChange={(e) => setEditing({ ...editing, category: e.target.value })}>
-                    {CATEGORIES.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
+                    {CATEGORIES.map((c) => (<option key={c}>{c}</option>))}
                   </select>
                 </Field>
-                <Field label="Sort order">
+                <Field label="Sort order (0 = auto-append)">
                   <input className="input" type="number" value={editing.sort_order ?? 0} onChange={(e) => setEditing({ ...editing, sort_order: Number(e.target.value) })} />
                 </Field>
               </div>
@@ -190,10 +235,21 @@ function AdminGalleryPage() {
           <div className="p-10 text-center text-sm text-muted-foreground border border-border rounded-2xl bg-card">No gallery photos yet.</div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {items.map((i) => (
-              <div key={i.id} className="rounded-2xl border border-border bg-card overflow-hidden shadow-card">
-                <div className="aspect-[4/3] bg-muted overflow-hidden">
+            {items.map((i, idx) => (
+              <div
+                key={i.id}
+                draggable
+                onDragStart={() => setDragId(i.id)}
+                onDragOver={(e) => { e.preventDefault(); }}
+                onDrop={() => onDrop(i.id)}
+                onDragEnd={() => setDragId(null)}
+                className={`rounded-2xl border bg-card overflow-hidden shadow-card transition ${dragId === i.id ? "opacity-50 border-[color:var(--sky-bright)]" : "border-border"}`}
+              >
+                <div className="aspect-[4/3] bg-muted overflow-hidden relative">
                   <img src={i.image_url} alt={i.title} className="h-full w-full object-cover" />
+                  <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-md bg-black/50 text-white text-[10px] cursor-grab">
+                    <GripVertical className="h-3 w-3" /> #{idx + 1}
+                  </div>
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
@@ -207,11 +263,21 @@ function AdminGalleryPage() {
                     </button>
                   </div>
                   {i.description && <p className="mt-1 text-xs text-muted-foreground line-clamp-2">{i.description}</p>}
-                  <div className="mt-3 flex justify-end gap-3 text-xs">
-                    <button className="text-[color:var(--deep)] font-medium hover:underline" onClick={() => setEditing(i)}>Edit</button>
-                    <button className="text-destructive hover:underline inline-flex items-center gap-1" onClick={() => remove(i.id)}>
-                      <Trash2 className="h-3 w-3" /> Delete
-                    </button>
+                  <div className="mt-3 flex items-center justify-between gap-3 text-xs">
+                    <div className="flex gap-1">
+                      <button className="btn-ghost px-2 py-1" onClick={() => move(i.id, -1)} disabled={idx === 0} title="Move up">
+                        <ArrowUp className="h-3 w-3" />
+                      </button>
+                      <button className="btn-ghost px-2 py-1" onClick={() => move(i.id, 1)} disabled={idx === items.length - 1} title="Move down">
+                        <ArrowDown className="h-3 w-3" />
+                      </button>
+                    </div>
+                    <div className="flex gap-3">
+                      <button className="text-[color:var(--deep)] font-medium hover:underline" onClick={() => setEditing(i)}>Edit</button>
+                      <button className="text-destructive hover:underline inline-flex items-center gap-1" onClick={() => remove(i.id)}>
+                        <Trash2 className="h-3 w-3" /> Delete
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
