@@ -61,6 +61,7 @@ type DbItem = { id: string; title: string; description: string | null; image_url
 
 function GalleryPage() {
   const [active, setActive] = useState<Category>("All");
+  const [query, setQuery] = useState("");
   const [dbItems, setDbItems] = useState<DbItem[] | null>(null);
 
   useEffect(() => {
@@ -73,10 +74,21 @@ function GalleryPage() {
       .then(({ data }) => setDbItems((data as DbItem[]) ?? []));
   }, []);
 
+  const q = query.trim().toLowerCase();
+  const matches = (title: string, desc: string | null | undefined, cat: string) =>
+    !q ||
+    title.toLowerCase().includes(q) ||
+    (desc ?? "").toLowerCase().includes(q) ||
+    cat.toLowerCase().includes(q);
+
   const visibleDb = dbItems ?? [];
   const visiblePlaceholders = (dbItems && dbItems.length > 0) ? [] : items;
-  const filteredDb = active === "All" ? visibleDb : visibleDb.filter((i) => i.category === active);
-  const filteredPh = active === "All" ? visiblePlaceholders : visiblePlaceholders.filter((i) => i.category === active);
+  const filteredDb = visibleDb
+    .filter((i) => active === "All" || i.category === active)
+    .filter((i) => matches(i.title, i.description, i.category));
+  const filteredPh = visiblePlaceholders
+    .filter((i) => active === "All" || i.category === active)
+    .filter((i) => matches(i.title, i.caption, i.category));
 
   return (
     <SiteLayout>
@@ -87,24 +99,37 @@ function GalleryPage() {
       />
 
       <section className="container-x py-12">
-        <div className="flex flex-wrap gap-2">
-          {categories.map((c) => {
-            const isActive = active === c;
-            return (
-              <button
-                key={c}
-                onClick={() => setActive(c)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
-                  isActive
-                    ? "bg-[color:var(--deep)] text-white border-[color:var(--deep)]"
-                    : "bg-card text-foreground/80 border-border hover:border-[color:var(--sky-bright)]"
-                }`}
-              >
-                {c}
-              </button>
-            );
-          })}
+        <div className="flex flex-col md:flex-row md:items-center gap-3 md:justify-between">
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => {
+              const isActive = active === c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setActive(c)}
+                  className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
+                    isActive
+                      ? "bg-[color:var(--deep)] text-white border-[color:var(--deep)]"
+                      : "bg-card text-foreground/80 border-border hover:border-[color:var(--sky-bright)]"
+                  }`}
+                >
+                  {c}
+                </button>
+              );
+            })}
+          </div>
+          <div className="md:w-72">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search photos…"
+              className="w-full rounded-full border border-border bg-card px-4 py-2 text-sm outline-none focus:border-[color:var(--sky-bright)]"
+              aria-label="Search gallery"
+            />
+          </div>
         </div>
+
 
         {dbItems === null ? (
           <div className="mt-8 flex justify-center py-10"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
