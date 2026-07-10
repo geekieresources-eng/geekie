@@ -1,0 +1,144 @@
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Loader2, Sparkles, CheckCircle2, X, Calendar } from "lucide-react";
+import { toast } from "sonner";
+
+type Programme = {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  flyer_url: string | null;
+  cta_label: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  _preview?: string | null;
+};
+
+async function signedUrl(path: string): Promise<string | null> {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  const { data } = await supabase.storage.from("programme-flyers").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  return data?.signedUrl ?? null;
+}
+
+export function FeaturedProgrammes() {
+  const [items, setItems] = useState<Programme[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [active, setActive] = useState<Programme | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("featured_programmes")
+        .select("id,title,subtitle,description,flyer_url,cta_label,start_date,end_date")
+        .eq("is_active", true)
+        .order("sort_order")
+        .order("created_at", { ascending: false });
+      const rows = (data as Programme[]) ?? [];
+      const resolved = await Promise.all(rows.map(async (p) => ({ ...p, _preview: p.flyer_url ? await signedUrl(p.flyer_url) : null })));
+      setItems(resolved);
+      setLoading(false);
+    })();
+  }, []);
+
+  if (loading || items.length === 0) return null;
+
+  return (
+    <section className="container-x py-16">
+      <div className="flex items-center gap-2 mb-6">
+        <Sparkles className="h-5 w-5 text-[color:var(--ember)]" />
+        <span className="eyebrow" style={{ color: "var(--ember)", background: "color-mix(in oklch, var(--ember) 10%, transparent)", borderColor: "color-mix(in oklch, var(--ember) 25%, transparent)" }}>
+          Featured Programmes
+        </span>
+      </div>
+      <h2 className="font-display text-3xl md:text-4xl font-bold">Now open for registration</h2>
+
+      <div className="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {items.map((p) => (
+          <article key={p.id} className="rounded-2xl border border-border bg-card overflow-hidden shadow-card flex flex-col">
+            {p._preview && (
+              <div className="aspect-[4/3] overflow-hidden bg-muted">
+                <img src={p._preview} alt={p.title} className="w-full h-full object-cover" loading="lazy" />
+              </div>
+            )}
+            <div className="p-5 flex flex-col flex-1">
+              <h3 className="font-display text-lg font-bold">{p.title}</h3>
+              {p.subtitle && <p className="text-sm text-[color:var(--deep)] font-medium mt-0.5">{p.subtitle}</p>}
+              {(p.start_date || p.end_date) && (
+                <div className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <Calendar className="h-3 w-3" />
+                  {p.start_date && new Date(p.start_date).toLocaleDateString()}
+                  {p.end_date && ` – ${new Date(p.end_date).toLocaleDateString()}`}
+                </div>
+              )}
+              {p.description && <p className="mt-3 text-sm text-foreground/75 line-clamp-3">{p.description}</p>}
+              <button onClick={() => setActive(p)} className="btn-accent mt-5 self-start text-sm">
+                {p.cta_label || "Register Now"}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      {active && <RegisterDialog programme={active} onClose={() => setActive(null)} />}
+    </section>
+  );
+}
+
+function RegisterDialog({ programme, onClose }: { programme: Programme; onClose: () => void }) {
+  const [form, setForm] = useState({ full_name: "", email: "", phone: "", notes: "" });
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [err, setErr] = useState<string | null>(null);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setStatus("loading"); setErr(null);
+    const { error } = await supabase.from("programme_registrations").insert({
+      programme_id: programme.id,
+      programme_title: programme.title,
+      full_name: form.full_name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim() || null,
+      notes: form.notes.trim() || null,
+    });
+    if (error) {
+      setStatus("error"); setErr(error.message); return;
+    }
+    setStatus("success");
+    toast.success("Registration submitted");
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-card rounded-2xl border border-border shadow-card max-w-lg w-full max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between p-5 border-b border-border">
+          <div>
+            <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">Register</div>
+            <h3 className="font-display text-xl font-semibold">{programme.title}</h3>
+          </div>
+          <button onClick={onClose} className="p-2 hover:bg-muted rounded-md"><X className="h-4 w-4" /></button>
+        </div>
+        {status === "success" ? (
+          <div className="p-8 text-center">
+            <CheckCircle2 className="h-12 w-12 mx-auto text-green-600" />
+            <h4 className="mt-3 font-display text-xl font-bold">Registration received</h4>
+            <p className="mt-2 text-sm text-muted-foreground">We'll be in touch shortly with next steps.</p>
+            <button onClick={onClose} className="btn-primary mt-6 mx-auto">Done</button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="p-5 space-y-3">
+            <input required placeholder="Full name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+            <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+            <input placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+            <textarea placeholder="Anything we should know? (optional)" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+            {err && <p className="text-sm text-destructive">{err}</p>}
+            <button disabled={status === "loading"} className="btn-primary w-full justify-center">
+              {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />} Submit registration
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}

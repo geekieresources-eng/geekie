@@ -6,6 +6,8 @@ import {
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { HomeArticles } from "@/components/site/HomeArticles";
 import { ClientsMarquee } from "@/components/site/ClientsMarquee";
+import { FeaturedProgrammes } from "@/components/site/FeaturedProgrammes";
+
 import heroImg from "@/assets/hero-ai.jpg";
 import ogImage from "@/assets/og-image.jpg";
 import founder from "@/assets/founder.jpg.asset.json";
@@ -122,6 +124,11 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* FEATURED PROGRAMMES — admin-managed flyers with registration */}
+      <FeaturedProgrammes />
+
+
 
       {/* SOLUTIONS */}
       <section className="container-x py-24">

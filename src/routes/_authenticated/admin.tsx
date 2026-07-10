@@ -5,8 +5,9 @@ import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
-  Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon,
+  Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon, Sparkles,
 } from "lucide-react";
+
 
 export const Route = createFileRoute("/_authenticated/admin")({
   // Stricter, server-side role check runs before any admin route renders.
@@ -30,7 +31,9 @@ const nav = [
   { to: "/admin/registrations", label: "Course Registrations", icon: GraduationCap },
   { to: "/admin/applications", label: "Job Applications", icon: Briefcase },
   { to: "/admin/jobs", label: "Job Postings", icon: FileText },
+  { to: "/admin/programmes", label: "Featured Programmes", icon: Sparkles },
   { to: "/admin/testimonials", label: "Testimonials", icon: Quote },
+
   { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { to: "/admin/blog", label: "Blog Posts", icon: BookOpen },
 ];

@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { Quote, Star } from "lucide-react";
+import { Quote, Star, Loader2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/testimonials")({
   head: () => ({
@@ -17,23 +19,32 @@ export const Route = createFileRoute("/testimonials")({
   component: TestimonialsPage,
 });
 
-type Group = "Students" | "Clients" | "Partners" | "Organizations";
+type Row = {
+  id: string;
+  name: string;
+  role: string | null;
+  group_name: string;
+  quote: string;
+  avatar_url: string | null;
+  rating: number;
+};
 
-const testimonials: { group: Group; name: string; role: string; quote: string }[] = [
-  { group: "Students", name: "Chinaza O.", role: "Data Science Graduate", quote: "The hands-on projects rewired how I think about data. I landed my first analytics role two months after graduating." },
-  { group: "Students", name: "Ibrahim M.", role: "Software Engineering Track", quote: "Mentors who actually ship code. The curriculum is brutal in the best way — I'm now a junior engineer at a fintech." },
-  { group: "Students", name: "Grace E.", role: "AI Prompt Engineering", quote: "Geekie made AI feel like a tool I own, not magic. The capstone project is now part of my portfolio." },
-  { group: "Clients", name: "Dr. Onyema U.", role: "Director, Education NGO", quote: "Our learning portal scaled from 200 to 14,000 students without a single outage. Their team is a delight to work with." },
-  { group: "Clients", name: "Mrs. Adaeze K.", role: "COO, Healthcare Group", quote: "SmartPractice Pro cut our admin time in half. Implementation was on-time, on-scope, and exceptionally well-supported." },
-  { group: "Partners", name: "TechHub Lagos", role: "Innovation Partner", quote: "A reliable engineering and training partner across multiple state-level digital skills programmes." },
-  { group: "Partners", name: "EduConnect Africa", role: "Curriculum Partner", quote: "Their EdTech stack made our cross-border programme actually work. Pragmatic, principled, and fast." },
-  { group: "Organizations", name: "Ebonyi State Ministry of Education", role: "Government Stakeholder", quote: "Geekie I-Solutions trained thousands of our teachers and students. The impact is visible across the state." },
-  { group: "Organizations", name: "National Youth Service Corps Cohort", role: "Public Sector Programme", quote: "Outstanding facilitation, current curriculum, and graduate-ready outcomes. We'd partner again without hesitation." },
-];
-
-const groups: Group[] = ["Students", "Clients", "Partners", "Organizations"];
+const groups = ["Students", "Clients", "Partners", "Organizations"];
 
 function TestimonialsPage() {
+  const [items, setItems] = useState<Row[] | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("testimonials")
+        .select("id,name,role,group_name,quote,avatar_url,rating")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      setItems((data as Row[]) ?? []);
+    })();
+  }, []);
+
   return (
     <SiteLayout>
       <PageHeader
@@ -43,33 +54,52 @@ function TestimonialsPage() {
       />
 
       <section className="container-x py-20 space-y-16">
-        {groups.map((g) => (
-          <div key={g}>
-            <div className="flex items-end justify-between mb-6">
-              <h2 className="font-display text-2xl md:text-3xl font-bold">{g}</h2>
-              <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">
-                {testimonials.filter((t) => t.group === g).length} stories
-              </div>
-            </div>
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {testimonials.filter((t) => t.group === g).map((t, i) => (
-                <figure key={i} className="rounded-2xl border border-border bg-card p-7 shadow-card flex flex-col">
-                  <Quote className="h-7 w-7 text-[color:var(--sky-bright)]" />
-                  <blockquote className="mt-4 text-foreground/85 leading-relaxed">"{t.quote}"</blockquote>
-                  <div className="mt-5 flex gap-0.5">
-                    {[0, 1, 2, 3, 4].map((s) => (
-                      <Star key={s} className="h-4 w-4 fill-[color:var(--ember)] text-[color:var(--ember)]" />
-                    ))}
+        {items === null ? (
+          <div className="flex justify-center py-20"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+        ) : items.length === 0 ? (
+          <div className="text-center text-muted-foreground py-10">No testimonials published yet.</div>
+        ) : (
+          groups.map((g) => {
+            const list = items.filter((t) => t.group_name === g);
+            if (!list.length) return null;
+            return (
+              <div key={g}>
+                <div className="flex items-end justify-between mb-6">
+                  <h2 className="font-display text-2xl md:text-3xl font-bold">{g}</h2>
+                  <div className="text-xs uppercase tracking-[0.18em] text-muted-foreground font-semibold">
+                    {list.length} stories
                   </div>
-                  <figcaption className="mt-4 pt-4 border-t border-border">
-                    <div className="font-display font-semibold">{t.name}</div>
-                    <div className="text-xs text-muted-foreground">{t.role}</div>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
-          </div>
-        ))}
+                </div>
+                <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {list.map((t) => (
+                    <figure key={t.id} className="rounded-2xl border border-border bg-card p-7 shadow-card flex flex-col">
+                      <Quote className="h-7 w-7 text-[color:var(--sky-bright)]" />
+                      <blockquote className="mt-4 text-foreground/85 leading-relaxed">"{t.quote}"</blockquote>
+                      <div className="mt-5 flex gap-0.5">
+                        {Array.from({ length: t.rating }).map((_, s) => (
+                          <Star key={s} className="h-4 w-4 fill-[color:var(--ember)] text-[color:var(--ember)]" />
+                        ))}
+                      </div>
+                      <figcaption className="mt-4 pt-4 border-t border-border flex items-center gap-3">
+                        {t.avatar_url ? (
+                          <img src={t.avatar_url} alt={t.name} className="h-11 w-11 rounded-full object-cover" />
+                        ) : (
+                          <div className="h-11 w-11 rounded-full grid place-items-center bg-muted text-sm font-semibold">
+                            {t.name.slice(0, 1)}
+                          </div>
+                        )}
+                        <div>
+                          <div className="font-display font-semibold">{t.name}</div>
+                          <div className="text-xs text-muted-foreground">{t.role ?? "—"}</div>
+                        </div>
+                      </figcaption>
+                    </figure>
+                  ))}
+                </div>
+              </div>
+            );
+          })
+        )}
       </section>
 
       <section className="container-x pb-24">
