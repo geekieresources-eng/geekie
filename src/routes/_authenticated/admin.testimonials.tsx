@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Plus, Trash2, Save, Star, Eye, EyeOff } from "lucide-react";
+import { Loader2, Plus, Trash2, Save, Star, Eye, EyeOff, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/testimonials")({
@@ -31,19 +31,51 @@ const empty: Omit<Testimonial, "id" | "created_at" | "updated_at"> = {
   is_published: true,
 };
 
+async function signedUrl(path: string): Promise<string | null> {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  const { data } = await supabase.storage.from("testimonials").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  return data?.signedUrl ?? null;
+}
+
 function AdminTestimonialsPage() {
   const [items, setItems] = useState<Testimonial[] | null>(null);
-  const [editing, setEditing] = useState<Partial<Testimonial> | null>(null);
+  const [editing, setEditing] = useState<(Partial<Testimonial> & { _avatar_path?: string }) | null>(null);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const load = async () => {
     const { data, error } = await supabase.from("testimonials").select("*").order("created_at", { ascending: false });
     if (error) toast.error(error.message);
-    setItems((data as Testimonial[]) ?? []);
+    const rows = (data as Testimonial[]) ?? [];
+    // Resolve signed URLs for storage-based avatars
+    const resolved = await Promise.all(
+      rows.map(async (t) => ({ ...t, avatar_url: t.avatar_url ? await signedUrl(t.avatar_url) : null })),
+    );
+    setItems(resolved);
   };
   useEffect(() => {
     load();
   }, []);
+
+  const uploadAvatar = async (file: File) => {
+    if (!editing) return;
+    if (file.size > 5 * 1024 * 1024) return toast.error("Image must be under 5 MB");
+    setUploading(true);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
+      const { error } = await supabase.storage.from("testimonials").upload(path, file, { contentType: file.type });
+      if (error) throw error;
+      const url = await signedUrl(path);
+      setEditing({ ...editing, avatar_url: path, _avatar_path: url ?? undefined });
+      toast.success("Avatar uploaded");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Upload failed");
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const save = async () => {
     if (!editing) return;
@@ -84,6 +116,9 @@ function AdminTestimonialsPage() {
     load();
   };
 
+  const previewAvatar = editing?._avatar_path
+    || (editing?.avatar_url?.startsWith("http") ? editing.avatar_url : null);
+
   return (
     <div>
       <div className="flex items-center justify-between gap-4 flex-wrap">
@@ -117,10 +152,28 @@ function AdminTestimonialsPage() {
             <Field label="Rating (1-5)">
               <input className="input" type="number" min={1} max={5} value={editing.rating ?? 5} onChange={(e) => setEditing({ ...editing, rating: Number(e.target.value) })} />
             </Field>
-            <Field label="Avatar URL">
-              <input className="input" value={editing.avatar_url ?? ""} onChange={(e) => setEditing({ ...editing, avatar_url: e.target.value })} placeholder="https://..." />
-            </Field>
           </div>
+          <Field label="Avatar image">
+            <div className="flex items-center gap-4">
+              {previewAvatar ? (
+                <img src={previewAvatar} alt="" className="h-16 w-16 rounded-full object-cover border border-border" />
+              ) : (
+                <div className="h-16 w-16 rounded-full grid place-items-center bg-muted text-lg font-semibold">
+                  {(editing.name ?? "?").slice(0, 1)}
+                </div>
+              )}
+              <label className="flex items-center gap-2 rounded-lg border border-dashed border-border bg-muted/30 px-4 py-2.5 cursor-pointer hover:bg-muted">
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                <span className="text-sm">{uploading ? "Uploading..." : "Upload image (max 5 MB)"}</span>
+                <input type="file" accept="image/*" className="hidden"
+                  onChange={(e) => e.target.files?.[0] && uploadAvatar(e.target.files[0])} />
+              </label>
+              {editing.avatar_url && (
+                <button type="button" className="text-xs text-destructive hover:underline"
+                  onClick={() => setEditing({ ...editing, avatar_url: "", _avatar_path: undefined })}>Remove</button>
+              )}
+            </div>
+          </Field>
           <Field label="Quote *">
             <textarea className="input min-h-[120px]" value={editing.quote ?? ""} onChange={(e) => setEditing({ ...editing, quote: e.target.value })} />
           </Field>

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Briefcase, GraduationCap, Sparkles, Loader2, CheckCircle2, X, Upload } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/careers")({
@@ -19,17 +19,38 @@ export const Route = createFileRoute("/careers")({
   component: CareersPage,
 });
 
-const jobs = [
-  { title: "Senior Full-Stack Engineer", type: "Full-time", location: "Hybrid · Abakaliki" },
-  { title: "AI / Machine Learning Engineer", type: "Full-time", location: "Remote (Nigeria)" },
-  { title: "Cybersecurity Analyst", type: "Full-time", location: "Hybrid · Abakaliki" },
-  { title: "Product Designer (UI/UX)", type: "Full-time", location: "Remote" },
-  { title: "Instructor — Software Engineering", type: "Contract", location: "Hybrid · Abakaliki" },
-  { title: "Data Analyst", type: "Full-time", location: "Hybrid" },
+type Job = {
+  id: string;
+  title: string;
+  employment_type: string | null;
+  location: string | null;
+  summary: string | null;
+  description: string | null;
+  requirements: string | null;
+};
+
+const fallbackJobs: Job[] = [
+  { id: "f1", title: "Senior Full-Stack Engineer", employment_type: "Full-time", location: "Hybrid · Abakaliki", summary: null, description: null, requirements: null },
+  { id: "f2", title: "AI / Machine Learning Engineer", employment_type: "Full-time", location: "Remote (Nigeria)", summary: null, description: null, requirements: null },
+  { id: "f3", title: "Cybersecurity Analyst", employment_type: "Full-time", location: "Hybrid · Abakaliki", summary: null, description: null, requirements: null },
 ];
 
 function CareersPage() {
   const [active, setActive] = useState<string | null>(null);
+  const [jobs, setJobs] = useState<Job[] | null>(null);
+
+  useEffect(() => {
+    (async () => {
+      const { data } = await supabase
+        .from("job_postings")
+        .select("id,title,employment_type,location,summary,description,requirements")
+        .eq("is_published", true)
+        .order("created_at", { ascending: false });
+      setJobs((data as Job[]) ?? []);
+    })();
+  }, []);
+
+  const list = jobs === null ? null : jobs.length ? jobs : fallbackJobs;
 
   return (
     <SiteLayout>
@@ -56,11 +77,21 @@ function CareersPage() {
       <section className="container-x pb-20">
         <h2 className="font-display text-2xl md:text-3xl font-bold">Open positions</h2>
         <div className="mt-6 divide-y divide-border border border-border rounded-2xl bg-card shadow-card">
-          {jobs.map((j) => (
-            <div key={j.title} className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5">
-              <div>
+          {list === null ? (
+            <div className="p-10 flex justify-center"><Loader2 className="h-6 w-6 animate-spin text-muted-foreground" /></div>
+          ) : list.map((j) => (
+            <div key={j.id} className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 p-5">
+              <div className="flex-1">
                 <div className="font-display text-lg font-semibold">{j.title}</div>
-                <div className="text-sm text-muted-foreground">{j.type} · {j.location}</div>
+                <div className="text-sm text-muted-foreground">{[j.employment_type, j.location].filter(Boolean).join(" · ") || "—"}</div>
+                {j.summary && <p className="mt-2 text-sm text-foreground/75">{j.summary}</p>}
+                {(j.description || j.requirements) && (
+                  <details className="mt-2 text-sm">
+                    <summary className="cursor-pointer text-[color:var(--deep)] font-medium">View details</summary>
+                    {j.description && <div className="mt-2 whitespace-pre-wrap text-foreground/80">{j.description}</div>}
+                    {j.requirements && <div className="mt-3"><div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-1">Requirements</div><div className="whitespace-pre-wrap text-foreground/80">{j.requirements}</div></div>}
+                  </details>
+                )}
               </div>
               <button onClick={() => setActive(j.title)} className="btn-primary text-sm self-start sm:self-auto">Apply</button>
             </div>
@@ -77,6 +108,7 @@ function CareersPage() {
     </SiteLayout>
   );
 }
+
 
 function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => void }) {
   const [form, setForm] = useState({ full_name: "", email: "", phone: "", cover_letter: "" });

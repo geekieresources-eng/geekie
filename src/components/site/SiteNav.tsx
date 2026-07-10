@@ -24,9 +24,10 @@ const nav: NavItem[] = [
     label: "Leadership",
     children: [
       { to: "/founder", label: "Founder" },
-      { to: "/leadership", label: "Leadership Team" },
+      // { to: "/leadership", label: "Leadership Team" }, // hidden by request
     ],
   },
+
   {
     label: "Company",
     children: [
