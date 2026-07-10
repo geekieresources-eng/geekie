@@ -282,6 +282,51 @@ export type Database = {
         }
         Relationships: []
       }
+      featured_programmes: {
+        Row: {
+          created_at: string
+          cta_label: string | null
+          description: string | null
+          end_date: string | null
+          flyer_url: string | null
+          id: string
+          is_active: boolean
+          sort_order: number
+          start_date: string | null
+          subtitle: string | null
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          cta_label?: string | null
+          description?: string | null
+          end_date?: string | null
+          flyer_url?: string | null
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          start_date?: string | null
+          subtitle?: string | null
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          cta_label?: string | null
+          description?: string | null
+          end_date?: string | null
+          flyer_url?: string | null
+          id?: string
+          is_active?: boolean
+          sort_order?: number
+          start_date?: string | null
+          subtitle?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       gallery_items: {
         Row: {
           category: string
@@ -407,6 +452,47 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      programme_registrations: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          notes: string | null
+          phone: string | null
+          programme_id: string | null
+          programme_title: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          programme_id?: string | null
+          programme_title: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          notes?: string | null
+          phone?: string | null
+          programme_id?: string | null
+          programme_title?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "programme_registrations_programme_id_fkey"
+            columns: ["programme_id"]
+            isOneToOne: false
+            referencedRelation: "featured_programmes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       testimonials: {
         Row: {
