@@ -93,11 +93,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Geekie I-Solutions Limited — Empowering Minds, Driving Innovations" },
+      { title: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
       {
         name: "description",
         content:
-          "Geekie I-Solutions Limited is a global technology innovation company building AI, software, data, and digital transformation solutions, and training future-ready talent across Africa.",
+          "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa.",
       },
       { name: "author", content: "Geekie I-Solutions Limited" },
       { name: "keywords", content: "Geekie I-Solutions, Christian Akpan, AI Nigeria, software engineering, data science, cybersecurity, EdTech, tech training, digital transformation, Abakaliki" },
@@ -105,7 +105,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { property: "og:description", content: "Global technology innovation company. AI, software, data, and digital transformation." },
+      { property: "og:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
       { property: "og:image", content: ogImage },
       { property: "og:image:width", content: "1216" },
       { property: "og:image:height", content: "640" },
@@ -115,11 +115,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@GeekieResources" },
       { name: "twitter:image", content: ogImage },
       { name: "robots", content: "index, follow, max-image-preview:large, max-snippet:-1" },
+      { name: "twitter:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
+      { name: "twitter:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/5t1cdtWBWbU9Xob82NHP6rDkZSD3/social-images/social-1783689074103-2024_Graphics_-_logo.webp" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/5t1cdtWBWbU9Xob82NHP6rDkZSD3/social-images/social-1783689074103-2024_Graphics_-_logo.webp" },
     ],
     links: [
 
       { rel: "stylesheet", href: appCss },
-      { rel: "icon", href: logo.url },
       { rel: "apple-touch-icon", href: logo.url },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },

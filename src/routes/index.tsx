@@ -21,7 +21,7 @@ export const Route = createFileRoute("/")({
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { property: "og:description", content: "AI, software engineering, data science, cybersecurity, EdTech, and training. Global technology innovation, made in Africa." },
+      { property: "og:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
       { property: "og:url", content: "/" },
       { property: "og:image", content: ogImage },
       { property: "og:image:width", content: "1216" },
@@ -33,7 +33,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:site", content: "@GeekieResources" },
       { name: "twitter:creator", content: "@GeekieResources" },
       { name: "twitter:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { name: "twitter:description", content: "Global technology innovation company. AI, software, data & digital transformation." },
+      { name: "twitter:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
       { name: "twitter:image", content: ogImage },
       { name: "twitter:image:alt", content: "Geekie I-Solutions Limited" },
       // LinkedIn (uses og:*) + extra hints
