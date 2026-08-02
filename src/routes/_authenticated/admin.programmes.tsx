@@ -247,7 +247,16 @@ function AdminProgrammesPage() {
           <div className="bg-card rounded-2xl border border-border shadow-card max-w-3xl w-full max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center justify-between p-5 border-b border-border">
               <h3 className="font-display text-xl font-bold">Programme Registrations</h3>
-              <button onClick={() => setShowRegs(false)} className="text-sm text-muted-foreground hover:text-foreground">Close</button>
+              <div className="flex items-center gap-3">
+                <button
+                  onClick={() => exportRegistrationsCsv(regs ?? [])}
+                  disabled={!regs || regs.length === 0}
+                  className="btn-primary text-sm disabled:opacity-50"
+                >
+                  <Download className="h-4 w-4" /> Export CSV
+                </button>
+                <button onClick={() => setShowRegs(false)} className="text-sm text-muted-foreground hover:text-foreground">Close</button>
+              </div>
             </div>
             <div className="p-5">
               {regs === null ? <Loader2 className="h-5 w-5 animate-spin mx-auto" /> : regs.length === 0 ? (
@@ -263,13 +272,14 @@ function AdminProgrammesPage() {
                         <td className="p-2">{r.full_name}<div className="text-xs text-muted-foreground">{r.phone ?? "—"}</div></td>
                         <td className="p-2">{r.email}</td>
                         <td className="p-2">{r.programme_title}</td>
-                        <td className="p-2 text-muted-foreground">{new Date(r.created_at).toLocaleDateString()}</td>
+                        <td className="p-2 text-muted-foreground">{new Date(r.created_at).toLocaleString()}</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               )}
             </div>
+
           </div>
         </div>
       )}
