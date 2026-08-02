@@ -31,6 +31,15 @@ type Row = {
 
 const groups = ["Students", "Clients", "Partners", "Organizations"];
 
+async function signedUrl(path: string): Promise<string | null> {
+  if (!path) return null;
+  if (path.startsWith("http")) return path;
+  const { data } = await supabase.storage
+    .from("testimonials")
+    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
+  return data?.signedUrl ?? null;
+}
+
 function TestimonialsPage() {
   const [items, setItems] = useState<Row[] | null>(null);
 
@@ -41,9 +50,14 @@ function TestimonialsPage() {
         .select("id,name,role,group_name,quote,avatar_url,rating")
         .eq("is_published", true)
         .order("created_at", { ascending: false });
-      setItems((data as Row[]) ?? []);
+      const rows = (data as Row[]) ?? [];
+      const resolved = await Promise.all(
+        rows.map(async (t) => ({ ...t, avatar_url: t.avatar_url ? await signedUrl(t.avatar_url) : null })),
+      );
+      setItems(resolved);
     })();
   }, []);
+
 
   return (
     <SiteLayout>
