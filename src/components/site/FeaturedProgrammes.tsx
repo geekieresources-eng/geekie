@@ -142,21 +142,37 @@ function RegisterDialog({ programme, onClose }: { programme: Programme; onClose:
           <div className="p-8 text-center">
             <CheckCircle2 className="h-12 w-12 mx-auto text-green-600" />
             <h4 className="mt-3 font-display text-xl font-bold">Registration received</h4>
-            <p className="mt-2 text-sm text-muted-foreground">We'll be in touch shortly with next steps.</p>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Thank you, {form.full_name.trim().split(" ")[0]}. Your place on <strong>{programme.title}</strong> has been recorded and a
+              confirmation will be sent to <strong>{form.email.trim()}</strong>. Our team will be in touch shortly with next steps.
+            </p>
             <button onClick={onClose} className="btn-primary mt-6 mx-auto">Done</button>
           </div>
         ) : (
-          <form onSubmit={submit} className="p-5 space-y-3">
-            <input required placeholder="Full name" value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
-            <input required type="email" placeholder="Email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
-            <input placeholder="Phone" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
-            <textarea placeholder="Anything we should know? (optional)" rows={3} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+          <form onSubmit={submit} noValidate className="p-5 space-y-3">
+            <div>
+              <input placeholder="Full name" value={form.full_name} maxLength={120} onChange={(e) => setForm({ ...form, full_name: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+              {fieldErrors.full_name && <p className="mt-1 text-xs text-destructive">{fieldErrors.full_name}</p>}
+            </div>
+            <div>
+              <input type="email" placeholder="Email" value={form.email} maxLength={255} onChange={(e) => setForm({ ...form, email: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+              {fieldErrors.email && <p className="mt-1 text-xs text-destructive">{fieldErrors.email}</p>}
+            </div>
+            <div>
+              <input placeholder="Phone (optional)" value={form.phone} maxLength={20} onChange={(e) => setForm({ ...form, phone: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+              {fieldErrors.phone && <p className="mt-1 text-xs text-destructive">{fieldErrors.phone}</p>}
+            </div>
+            <div>
+              <textarea placeholder="Anything we should know? (optional)" rows={3} maxLength={1000} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} className="w-full rounded-lg border border-border bg-background px-4 py-2.5" />
+              {fieldErrors.notes && <p className="mt-1 text-xs text-destructive">{fieldErrors.notes}</p>}
+            </div>
             {err && <p className="text-sm text-destructive">{err}</p>}
             <button disabled={status === "loading"} className="btn-primary w-full justify-center">
               {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />} Submit registration
             </button>
           </form>
         )}
+
       </div>
     </div>
   );
