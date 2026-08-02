@@ -90,10 +90,28 @@ function RegisterDialog({ programme, onClose }: { programme: Programme; onClose:
   const [form, setForm] = useState({ full_name: "", email: "", phone: "", notes: "" });
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [err, setErr] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+
+  const validate = () => {
+    const e: Record<string, string> = {};
+    const name = form.full_name.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    if (name.length < 2) e.full_name = "Please enter your full name (at least 2 characters).";
+    if (name.length > 120) e.full_name = "Name must be under 120 characters.";
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) e.email = "Please enter a valid email address.";
+    if (email.length > 255) e.email = "Email must be under 255 characters.";
+    if (phone && !/^[+()\d\s-]{7,20}$/.test(phone)) e.phone = "Please enter a valid phone number.";
+    if (form.notes.trim().length > 1000) e.notes = "Notes must be under 1000 characters.";
+    setFieldErrors(e);
+    return Object.keys(e).length === 0;
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("loading"); setErr(null);
+    setErr(null);
+    if (!validate()) return;
+    setStatus("loading");
     const { error } = await supabase.from("programme_registrations").insert({
       programme_id: programme.id,
       programme_title: programme.title,
@@ -108,6 +126,7 @@ function RegisterDialog({ programme, onClose }: { programme: Programme; onClose:
     setStatus("success");
     toast.success("Registration submitted");
   };
+
 
   return (
     <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4" onClick={onClose}>
