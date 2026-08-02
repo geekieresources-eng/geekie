@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, Users } from "lucide-react";
+import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, Users, Download } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_authenticated/admin/programmes")({
