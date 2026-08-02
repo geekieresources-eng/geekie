@@ -33,6 +33,27 @@ type Registration = {
   created_at: string;
 };
 
+function exportRegistrationsCsv(rows: Registration[]) {
+  const esc = (v: unknown) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+  const header = ["Name", "Email", "Phone", "Programme", "Notes", "Registered at"];
+  const lines = [
+    header.map(esc).join(","),
+    ...rows.map((r) =>
+      [r.full_name, r.email, r.phone, r.programme_title, r.notes, new Date(r.created_at).toISOString()]
+        .map(esc)
+        .join(","),
+    ),
+  ];
+  const blob = new Blob(["\uFEFF" + lines.join("\r\n")], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `programme-registrations-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+
 const empty: Omit<Programme, "id" | "created_at" | "updated_at"> = {
   title: "",
   subtitle: "",
