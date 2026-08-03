@@ -5,36 +5,36 @@ import { SOCIAL_LINKS } from "@/lib/social";
 
 const cols = [
   {
+    title: "Platform",
+    links: [
+      { to: "/gportal", label: "GPortal Suite" },
+      { to: "/schooldos", label: "SchoolDOS™" },
+      { to: "/sstf", label: "SSTF® Framework" },
+      { to: "/demo", label: "Book a Demo" },
+      { to: "/solutions", label: "All Solutions" },
+    ],
+  },
+  {
+    title: "Institute",
+    links: [
+      { to: "/gssi", label: "GSSI Overview" },
+      { to: "/academy", label: "Academy Courses" },
+      { to: "/edtech", label: "EdTech Services" },
+      { to: "/research", label: "Academic Research" },
+      { to: "/consultancy", label: "Consultancy Services" },
+    ],
+  },
+  {
     title: "Company",
     links: [
       { to: "/about", label: "About Us" },
       { to: "/founder", label: "Founder" },
-      { to: "/leadership", label: "Leadership" },
+      { to: "/smart-school-revolution", label: "Smart School Revolution" },
+      { to: "/blog", label: "Research Blog" },
       { to: "/careers", label: "Careers" },
       { to: "/testimonials", label: "Testimonials" },
       { to: "/gallery", label: "Gallery" },
       { to: "/contact", label: "Contact" },
-    ],
-  },
-  {
-    title: "Solutions",
-    links: [
-      { to: "/solutions", label: "Overview" },
-      { to: "/edtech", label: "EdTech Services" },
-      { to: "/research", label: "Academic Research" },
-      { to: "/consultancy", label: "Consultancy Services" },
-      { to: "/solutions", label: "Software Engineering", hash: "software" },
-      { to: "/solutions", label: "Data Science & AI", hash: "ai" },
-    ],
-  },
-  {
-    title: "Academy",
-    links: [
-      { to: "/academy", label: "All Courses" },
-      { to: "/academy", label: "Software Engineering", hash: "software-engineering" },
-      { to: "/academy", label: "Data Science", hash: "data-science" },
-      { to: "/academy", label: "Cybersecurity", hash: "cybersecurity" },
-      { to: "/academy", label: "AI Prompt Engineering", hash: "ai-prompt-engineering" },
     ],
   },
   {
@@ -48,6 +48,7 @@ const cols = [
     ],
   },
 ] as const;
+
 
 export function SiteFooter() {
   return (
