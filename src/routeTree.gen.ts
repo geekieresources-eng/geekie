@@ -11,17 +11,23 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TestimonialsRouteImport } from './routes/testimonials'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as SstfRouteImport } from './routes/sstf'
 import { Route as SolutionsRouteImport } from './routes/solutions'
+import { Route as SmartSchoolRevolutionRouteImport } from './routes/smart-school-revolution'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as SitemapRouteImport } from './routes/sitemap'
+import { Route as SchooldosRouteImport } from './routes/schooldos'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as ResearchRouteImport } from './routes/research'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LeadershipRouteImport } from './routes/leadership'
+import { Route as GssiRouteImport } from './routes/gssi'
+import { Route as GportalRouteImport } from './routes/gportal'
 import { Route as GalleryRouteImport } from './routes/gallery'
 import { Route as FounderRouteImport } from './routes/founder'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as EdtechRouteImport } from './routes/edtech'
+import { Route as DemoRouteImport } from './routes/demo'
 import { Route as CookiesRouteImport } from './routes/cookies'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as ConsultancyRouteImport } from './routes/consultancy'
@@ -55,9 +61,19 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SstfRoute = SstfRouteImport.update({
+  id: '/sstf',
+  path: '/sstf',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SolutionsRoute = SolutionsRouteImport.update({
   id: '/solutions',
   path: '/solutions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SmartSchoolRevolutionRoute = SmartSchoolRevolutionRouteImport.update({
+  id: '/smart-school-revolution',
+  path: '/smart-school-revolution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
@@ -68,6 +84,11 @@ const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
 const SitemapRoute = SitemapRouteImport.update({
   id: '/sitemap',
   path: '/sitemap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SchooldosRoute = SchooldosRouteImport.update({
+  id: '/schooldos',
+  path: '/schooldos',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -90,6 +111,16 @@ const LeadershipRoute = LeadershipRouteImport.update({
   path: '/leadership',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GssiRoute = GssiRouteImport.update({
+  id: '/gssi',
+  path: '/gssi',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GportalRoute = GportalRouteImport.update({
+  id: '/gportal',
+  path: '/gportal',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
@@ -108,6 +139,11 @@ const FaqRoute = FaqRouteImport.update({
 const EdtechRoute = EdtechRouteImport.update({
   id: '/edtech',
   path: '/edtech',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DemoRoute = DemoRouteImport.update({
+  id: '/demo',
+  path: '/demo',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CookiesRoute = CookiesRouteImport.update({
@@ -235,17 +271,23 @@ export interface FileRoutesByFullPath {
   '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
   '/gallery': typeof GalleryRoute
+  '/gportal': typeof GportalRoute
+  '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/schooldos': typeof SchooldosRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/smart-school-revolution': typeof SmartSchoolRevolutionRoute
   '/solutions': typeof SolutionsRoute
+  '/sstf': typeof SstfRoute
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -271,17 +313,23 @@ export interface FileRoutesByTo {
   '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
   '/gallery': typeof GalleryRoute
+  '/gportal': typeof GportalRoute
+  '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/schooldos': typeof SchooldosRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/smart-school-revolution': typeof SmartSchoolRevolutionRoute
   '/solutions': typeof SolutionsRoute
+  '/sstf': typeof SstfRoute
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/api/chat': typeof ApiChatRoute
@@ -308,17 +356,23 @@ export interface FileRoutesById {
   '/consultancy': typeof ConsultancyRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
+  '/demo': typeof DemoRoute
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
   '/gallery': typeof GalleryRoute
+  '/gportal': typeof GportalRoute
+  '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
   '/research': typeof ResearchRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/schooldos': typeof SchooldosRoute
   '/sitemap': typeof SitemapRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/smart-school-revolution': typeof SmartSchoolRevolutionRoute
   '/solutions': typeof SolutionsRoute
+  '/sstf': typeof SstfRoute
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
@@ -346,17 +400,23 @@ export interface FileRouteTypes {
     | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/demo'
     | '/edtech'
     | '/faq'
     | '/founder'
     | '/gallery'
+    | '/gportal'
+    | '/gssi'
     | '/leadership'
     | '/privacy'
     | '/research'
     | '/reset-password'
+    | '/schooldos'
     | '/sitemap'
     | '/sitemap.xml'
+    | '/smart-school-revolution'
     | '/solutions'
+    | '/sstf'
     | '/terms'
     | '/testimonials'
     | '/admin'
@@ -382,17 +442,23 @@ export interface FileRouteTypes {
     | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/demo'
     | '/edtech'
     | '/faq'
     | '/founder'
     | '/gallery'
+    | '/gportal'
+    | '/gssi'
     | '/leadership'
     | '/privacy'
     | '/research'
     | '/reset-password'
+    | '/schooldos'
     | '/sitemap'
     | '/sitemap.xml'
+    | '/smart-school-revolution'
     | '/solutions'
+    | '/sstf'
     | '/terms'
     | '/testimonials'
     | '/api/chat'
@@ -418,17 +484,23 @@ export interface FileRouteTypes {
     | '/consultancy'
     | '/contact'
     | '/cookies'
+    | '/demo'
     | '/edtech'
     | '/faq'
     | '/founder'
     | '/gallery'
+    | '/gportal'
+    | '/gssi'
     | '/leadership'
     | '/privacy'
     | '/research'
     | '/reset-password'
+    | '/schooldos'
     | '/sitemap'
     | '/sitemap.xml'
+    | '/smart-school-revolution'
     | '/solutions'
+    | '/sstf'
     | '/terms'
     | '/testimonials'
     | '/_authenticated/admin'
@@ -456,17 +528,23 @@ export interface RootRouteChildren {
   ConsultancyRoute: typeof ConsultancyRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
+  DemoRoute: typeof DemoRoute
   EdtechRoute: typeof EdtechRoute
   FaqRoute: typeof FaqRoute
   FounderRoute: typeof FounderRoute
   GalleryRoute: typeof GalleryRoute
+  GportalRoute: typeof GportalRoute
+  GssiRoute: typeof GssiRoute
   LeadershipRoute: typeof LeadershipRoute
   PrivacyRoute: typeof PrivacyRoute
   ResearchRoute: typeof ResearchRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  SchooldosRoute: typeof SchooldosRoute
   SitemapRoute: typeof SitemapRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  SmartSchoolRevolutionRoute: typeof SmartSchoolRevolutionRoute
   SolutionsRoute: typeof SolutionsRoute
+  SstfRoute: typeof SstfRoute
   TermsRoute: typeof TermsRoute
   TestimonialsRoute: typeof TestimonialsRoute
   ApiChatRoute: typeof ApiChatRoute
@@ -490,11 +568,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/sstf': {
+      id: '/sstf'
+      path: '/sstf'
+      fullPath: '/sstf'
+      preLoaderRoute: typeof SstfRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/solutions': {
       id: '/solutions'
       path: '/solutions'
       fullPath: '/solutions'
       preLoaderRoute: typeof SolutionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/smart-school-revolution': {
+      id: '/smart-school-revolution'
+      path: '/smart-school-revolution'
+      fullPath: '/smart-school-revolution'
+      preLoaderRoute: typeof SmartSchoolRevolutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sitemap.xml': {
@@ -509,6 +601,13 @@ declare module '@tanstack/react-router' {
       path: '/sitemap'
       fullPath: '/sitemap'
       preLoaderRoute: typeof SitemapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/schooldos': {
+      id: '/schooldos'
+      path: '/schooldos'
+      fullPath: '/schooldos'
+      preLoaderRoute: typeof SchooldosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -539,6 +638,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LeadershipRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gssi': {
+      id: '/gssi'
+      path: '/gssi'
+      fullPath: '/gssi'
+      preLoaderRoute: typeof GssiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gportal': {
+      id: '/gportal'
+      path: '/gportal'
+      fullPath: '/gportal'
+      preLoaderRoute: typeof GportalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/gallery': {
       id: '/gallery'
       path: '/gallery'
@@ -565,6 +678,13 @@ declare module '@tanstack/react-router' {
       path: '/edtech'
       fullPath: '/edtech'
       preLoaderRoute: typeof EdtechRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/demo': {
+      id: '/demo'
+      path: '/demo'
+      fullPath: '/demo'
+      preLoaderRoute: typeof DemoRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cookies': {
@@ -772,17 +892,23 @@ const rootRouteChildren: RootRouteChildren = {
   ConsultancyRoute: ConsultancyRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
+  DemoRoute: DemoRoute,
   EdtechRoute: EdtechRoute,
   FaqRoute: FaqRoute,
   FounderRoute: FounderRoute,
   GalleryRoute: GalleryRoute,
+  GportalRoute: GportalRoute,
+  GssiRoute: GssiRoute,
   LeadershipRoute: LeadershipRoute,
   PrivacyRoute: PrivacyRoute,
   ResearchRoute: ResearchRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  SchooldosRoute: SchooldosRoute,
   SitemapRoute: SitemapRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  SmartSchoolRevolutionRoute: SmartSchoolRevolutionRoute,
   SolutionsRoute: SolutionsRoute,
+  SstfRoute: SstfRoute,
   TermsRoute: TermsRoute,
   TestimonialsRoute: TestimonialsRoute,
   ApiChatRoute: ApiChatRoute,
