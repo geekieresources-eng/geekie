@@ -182,9 +182,10 @@ export function SiteNav() {
                 </div>
               );
             })}
-            <Link to="/academy" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
-              Start Learning
+            <Link to="/demo" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
+              Book a Demo
             </Link>
+
           </div>
         </div>
       )}
