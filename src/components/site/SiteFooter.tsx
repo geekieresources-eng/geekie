@@ -63,8 +63,9 @@ export function SiteFooter() {
             </div>
           </Link>
           <p className="mt-5 text-sm text-white/70 max-w-sm">
-            A global technology innovation company building intelligent software, training future-ready talent, and driving Africa's digital transformation.
+            Africa's School Digital Transformation Company — building GPortal Suite, the AI-powered School Digital Operating System, and leading Africa's Smart School Revolution.
           </p>
+
           <div className="mt-6 space-y-2 text-sm text-white/70">
             <div className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 text-[var(--sky-bright)]" /> No 23 Ezza Road, Opp WDC, Abakaliki, Ebonyi State, Nigeria</div>
             <a href="mailto:geekiesolutions@gmail.com" className="flex items-center gap-2 hover:text-white">
