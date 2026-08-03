@@ -5,36 +5,36 @@ import { SOCIAL_LINKS } from "@/lib/social";
 
 const cols = [
   {
+    title: "Platform",
+    links: [
+      { to: "/gportal", label: "GPortal Suite" },
+      { to: "/schooldos", label: "SchoolDOS™" },
+      { to: "/sstf", label: "SSTF® Framework" },
+      { to: "/demo", label: "Book a Demo" },
+      { to: "/solutions", label: "All Solutions" },
+    ],
+  },
+  {
+    title: "Institute",
+    links: [
+      { to: "/gssi", label: "GSSI Overview" },
+      { to: "/academy", label: "Academy Courses" },
+      { to: "/edtech", label: "EdTech Services" },
+      { to: "/research", label: "Academic Research" },
+      { to: "/consultancy", label: "Consultancy Services" },
+    ],
+  },
+  {
     title: "Company",
     links: [
       { to: "/about", label: "About Us" },
       { to: "/founder", label: "Founder" },
-      { to: "/leadership", label: "Leadership" },
+      { to: "/smart-school-revolution", label: "Smart School Revolution" },
+      { to: "/blog", label: "Research Blog" },
       { to: "/careers", label: "Careers" },
       { to: "/testimonials", label: "Testimonials" },
       { to: "/gallery", label: "Gallery" },
       { to: "/contact", label: "Contact" },
-    ],
-  },
-  {
-    title: "Solutions",
-    links: [
-      { to: "/solutions", label: "Overview" },
-      { to: "/edtech", label: "EdTech Services" },
-      { to: "/research", label: "Academic Research" },
-      { to: "/consultancy", label: "Consultancy Services" },
-      { to: "/solutions", label: "Software Engineering", hash: "software" },
-      { to: "/solutions", label: "Data Science & AI", hash: "ai" },
-    ],
-  },
-  {
-    title: "Academy",
-    links: [
-      { to: "/academy", label: "All Courses" },
-      { to: "/academy", label: "Software Engineering", hash: "software-engineering" },
-      { to: "/academy", label: "Data Science", hash: "data-science" },
-      { to: "/academy", label: "Cybersecurity", hash: "cybersecurity" },
-      { to: "/academy", label: "AI Prompt Engineering", hash: "ai-prompt-engineering" },
     ],
   },
   {
@@ -49,6 +49,7 @@ const cols = [
   },
 ] as const;
 
+
 export function SiteFooter() {
   return (
     <footer className="surface-deep mt-24">
@@ -62,8 +63,9 @@ export function SiteFooter() {
             </div>
           </Link>
           <p className="mt-5 text-sm text-white/70 max-w-sm">
-            A global technology innovation company building intelligent software, training future-ready talent, and driving Africa's digital transformation.
+            Africa's School Digital Transformation Company — building GPortal Suite, the AI-powered School Digital Operating System, and leading Africa's Smart School Revolution.
           </p>
+
           <div className="mt-6 space-y-2 text-sm text-white/70">
             <div className="flex items-start gap-2"><MapPin className="h-4 w-4 mt-0.5 text-[var(--sky-bright)]" /> No 23 Ezza Road, Opp WDC, Abakaliki, Ebonyi State, Nigeria</div>
             <a href="mailto:geekiesolutions@gmail.com" className="flex items-center gap-2 hover:text-white">
@@ -94,8 +96,8 @@ export function SiteFooter() {
                 <li key={i}>
                   <Link
                     to={l.to}
-                    hash={"hash" in l ? l.hash : undefined}
                     className="text-sm text-white/70 hover:text-white transition-colors"
+
                   >
                     {l.label}
                   </Link>

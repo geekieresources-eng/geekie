@@ -9,7 +9,15 @@ type NavItem = { label: string; to?: string } | { label: string; children: NavLe
 
 const nav: NavItem[] = [
   { label: "Home", to: "/" },
-  { label: "About", to: "/about" },
+  {
+    label: "Platform",
+    children: [
+      { to: "/gportal", label: "GPortal Suite" },
+      { to: "/schooldos", label: "SchoolDOS™" },
+      { to: "/sstf", label: "SSTF® Framework" },
+      { to: "/demo", label: "Book a Demo" },
+    ],
+  },
   {
     label: "Solutions",
     children: [
@@ -19,7 +27,14 @@ const nav: NavItem[] = [
       { to: "/consultancy", label: "Consultancy Services" },
     ],
   },
-  { label: "Academy", to: "/academy" },
+  {
+    label: "Institute",
+    children: [
+      { to: "/gssi", label: "GPortal Smart School Institute" },
+      { to: "/academy", label: "Academy Courses" },
+    ],
+  },
+  { label: "Revolution", to: "/smart-school-revolution" },
   {
     label: "Leadership",
     children: [
@@ -27,10 +42,10 @@ const nav: NavItem[] = [
       // { to: "/leadership", label: "Leadership Team" }, // hidden by request
     ],
   },
-
   {
     label: "Company",
     children: [
+      { to: "/about", label: "About Us" },
       { to: "/careers", label: "Careers" },
       { to: "/blog", label: "AI Research Blog" },
       { to: "/testimonials", label: "Testimonials" },
@@ -40,6 +55,7 @@ const nav: NavItem[] = [
   },
   { label: "Contact", to: "/contact" },
 ];
+
 
 export function SiteNav() {
   const [open, setOpen] = useState(false);
@@ -109,7 +125,7 @@ export function SiteNav() {
               <LogIn className="h-3.5 w-3.5" /> Sign in
             </Link>
           )}
-          <Link to="/academy" className="btn-accent text-xs">Start Learning</Link>
+          <Link to="/demo" className="btn-accent text-xs">Book a Demo</Link>
         </div>
 
         <button
@@ -166,9 +182,10 @@ export function SiteNav() {
                 </div>
               );
             })}
-            <Link to="/academy" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
-              Start Learning
+            <Link to="/demo" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
+              Book a Demo
             </Link>
+
           </div>
         </div>
       )}
