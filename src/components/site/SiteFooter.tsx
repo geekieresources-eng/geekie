@@ -96,7 +96,7 @@ export function SiteFooter() {
                   <Link
                     to={l.to}
                     className="text-sm text-white/70 hover:text-white transition-colors"
-                    className="text-sm text-white/70 hover:text-white transition-colors"
+
                   >
                     {l.label}
                   </Link>
