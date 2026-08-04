@@ -18,6 +18,7 @@ const cols = [
     title: "Institute",
     links: [
       { to: "/gssi", label: "GSSI Overview" },
+      { to: "/future-of-african-education", label: "Future of African Education" },
       { to: "/academy", label: "Academy Courses" },
       { to: "/edtech", label: "EdTech Services" },
       { to: "/research", label: "Academic Research" },
