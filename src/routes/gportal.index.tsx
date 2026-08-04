@@ -11,7 +11,7 @@ const TITLE = "GPortal Suite — Africa's AI-Powered School Digital Operating Sy
 const DESC =
   "GPortal Suite unifies results, examinations, finance, attendance, career guidance, AI lesson planning and analytics into one intelligent operating system for schools.";
 
-export const Route = createFileRoute("/gportal")({
+export const Route = createFileRoute("/gportal/")({
   head: () => ({
     meta: [
       { title: "GPortal Suite — AI-Powered School Operating System | Geekie I-Solutions" },

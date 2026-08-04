@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
+import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 
-// TODO: replace with your project URL once a project name or custom domain is set.
-const BASE_URL = "";
+const BASE_URL = "https://geekie.lovable.app";
 
 interface SitemapEntry {
   path: string;
@@ -16,6 +16,18 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries: SitemapEntry[] = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/gportal", changefreq: "weekly", priority: "0.95" },
+          ...GPORTAL_MODULES.map((m) => ({
+            path: `/gportal/${m.slug}`,
+            changefreq: "monthly" as const,
+            priority: "0.8",
+          })),
+          { path: "/schooldos", changefreq: "monthly", priority: "0.9" },
+          { path: "/sstf", changefreq: "monthly", priority: "0.9" },
+          { path: "/gssi", changefreq: "monthly", priority: "0.85" },
+          { path: "/smart-school-revolution", changefreq: "weekly", priority: "0.85" },
+          { path: "/future-of-african-education", changefreq: "weekly", priority: "0.85" },
+          { path: "/demo", changefreq: "monthly", priority: "0.9" },
           { path: "/about", changefreq: "monthly", priority: "0.8" },
           { path: "/founder", changefreq: "monthly", priority: "0.7" },
           { path: "/leadership", changefreq: "monthly", priority: "0.6" },
@@ -35,6 +47,7 @@ export const Route = createFileRoute("/sitemap.xml")({
           { path: "/cookies", changefreq: "yearly", priority: "0.3" },
           { path: "/sitemap", changefreq: "monthly", priority: "0.3" },
         ];
+
 
         const urls = entries
           .map(

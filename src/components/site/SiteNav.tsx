@@ -32,6 +32,7 @@ const nav: NavItem[] = [
     children: [
       { to: "/gssi", label: "GPortal Smart School Institute" },
       { to: "/academy", label: "Academy Courses" },
+      { to: "/future-of-african-education", label: "The Future of African Education" },
     ],
   },
   { label: "Revolution", to: "/smart-school-revolution" },

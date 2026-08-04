@@ -22,8 +22,8 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as LeadershipRouteImport } from './routes/leadership'
 import { Route as GssiRouteImport } from './routes/gssi'
-import { Route as GportalRouteImport } from './routes/gportal'
 import { Route as GalleryRouteImport } from './routes/gallery'
+import { Route as FutureOfAfricanEducationRouteImport } from './routes/future-of-african-education'
 import { Route as FounderRouteImport } from './routes/founder'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as EdtechRouteImport } from './routes/edtech'
@@ -37,7 +37,9 @@ import { Route as AcademyRouteImport } from './routes/academy'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as GportalIndexRouteImport } from './routes/gportal.index'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
+import { Route as GportalModuleRouteImport } from './routes/gportal.$module'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
@@ -116,16 +118,17 @@ const GssiRoute = GssiRouteImport.update({
   path: '/gssi',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GportalRoute = GportalRouteImport.update({
-  id: '/gportal',
-  path: '/gportal',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const GalleryRoute = GalleryRouteImport.update({
   id: '/gallery',
   path: '/gallery',
   getParentRoute: () => rootRouteImport,
 } as any)
+const FutureOfAfricanEducationRoute =
+  FutureOfAfricanEducationRouteImport.update({
+    id: '/future-of-african-education',
+    path: '/future-of-african-education',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const FounderRoute = FounderRouteImport.update({
   id: '/founder',
   path: '/founder',
@@ -190,9 +193,19 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const GportalIndexRoute = GportalIndexRouteImport.update({
+  id: '/gportal/',
+  path: '/gportal/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
   id: '/blog/',
   path: '/blog/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GportalModuleRoute = GportalModuleRouteImport.update({
+  id: '/gportal/$module',
+  path: '/gportal/$module',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogSlugRoute = BlogSlugRouteImport.update({
@@ -275,8 +288,8 @@ export interface FileRoutesByFullPath {
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/future-of-african-education': typeof FutureOfAfricanEducationRoute
   '/gallery': typeof GalleryRoute
-  '/gportal': typeof GportalRoute
   '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
@@ -293,7 +306,9 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AuthenticatedAdminRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/gportal/$module': typeof GportalModuleRoute
   '/blog/': typeof BlogIndexRoute
+  '/gportal/': typeof GportalIndexRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
@@ -317,8 +332,8 @@ export interface FileRoutesByTo {
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/future-of-african-education': typeof FutureOfAfricanEducationRoute
   '/gallery': typeof GalleryRoute
-  '/gportal': typeof GportalRoute
   '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
@@ -334,7 +349,9 @@ export interface FileRoutesByTo {
   '/testimonials': typeof TestimonialsRoute
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/gportal/$module': typeof GportalModuleRoute
   '/blog': typeof BlogIndexRoute
+  '/gportal': typeof GportalIndexRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
@@ -360,8 +377,8 @@ export interface FileRoutesById {
   '/edtech': typeof EdtechRoute
   '/faq': typeof FaqRoute
   '/founder': typeof FounderRoute
+  '/future-of-african-education': typeof FutureOfAfricanEducationRoute
   '/gallery': typeof GalleryRoute
-  '/gportal': typeof GportalRoute
   '/gssi': typeof GssiRoute
   '/leadership': typeof LeadershipRoute
   '/privacy': typeof PrivacyRoute
@@ -378,7 +395,9 @@ export interface FileRoutesById {
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
+  '/gportal/$module': typeof GportalModuleRoute
   '/blog/': typeof BlogIndexRoute
+  '/gportal/': typeof GportalIndexRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
@@ -404,8 +423,8 @@ export interface FileRouteTypes {
     | '/edtech'
     | '/faq'
     | '/founder'
+    | '/future-of-african-education'
     | '/gallery'
-    | '/gportal'
     | '/gssi'
     | '/leadership'
     | '/privacy'
@@ -422,7 +441,9 @@ export interface FileRouteTypes {
     | '/admin'
     | '/api/chat'
     | '/blog/$slug'
+    | '/gportal/$module'
     | '/blog/'
+    | '/gportal/'
     | '/admin/applications'
     | '/admin/blog'
     | '/admin/gallery'
@@ -446,8 +467,8 @@ export interface FileRouteTypes {
     | '/edtech'
     | '/faq'
     | '/founder'
+    | '/future-of-african-education'
     | '/gallery'
-    | '/gportal'
     | '/gssi'
     | '/leadership'
     | '/privacy'
@@ -463,7 +484,9 @@ export interface FileRouteTypes {
     | '/testimonials'
     | '/api/chat'
     | '/blog/$slug'
+    | '/gportal/$module'
     | '/blog'
+    | '/gportal'
     | '/admin/applications'
     | '/admin/blog'
     | '/admin/gallery'
@@ -488,8 +511,8 @@ export interface FileRouteTypes {
     | '/edtech'
     | '/faq'
     | '/founder'
+    | '/future-of-african-education'
     | '/gallery'
-    | '/gportal'
     | '/gssi'
     | '/leadership'
     | '/privacy'
@@ -506,7 +529,9 @@ export interface FileRouteTypes {
     | '/_authenticated/admin'
     | '/api/chat'
     | '/blog/$slug'
+    | '/gportal/$module'
     | '/blog/'
+    | '/gportal/'
     | '/_authenticated/admin/applications'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/gallery'
@@ -532,8 +557,8 @@ export interface RootRouteChildren {
   EdtechRoute: typeof EdtechRoute
   FaqRoute: typeof FaqRoute
   FounderRoute: typeof FounderRoute
+  FutureOfAfricanEducationRoute: typeof FutureOfAfricanEducationRoute
   GalleryRoute: typeof GalleryRoute
-  GportalRoute: typeof GportalRoute
   GssiRoute: typeof GssiRoute
   LeadershipRoute: typeof LeadershipRoute
   PrivacyRoute: typeof PrivacyRoute
@@ -549,7 +574,9 @@ export interface RootRouteChildren {
   TestimonialsRoute: typeof TestimonialsRoute
   ApiChatRoute: typeof ApiChatRoute
   BlogSlugRoute: typeof BlogSlugRoute
+  GportalModuleRoute: typeof GportalModuleRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  GportalIndexRoute: typeof GportalIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -645,18 +672,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof GssiRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/gportal': {
-      id: '/gportal'
-      path: '/gportal'
-      fullPath: '/gportal'
-      preLoaderRoute: typeof GportalRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/gallery': {
       id: '/gallery'
       path: '/gallery'
       fullPath: '/gallery'
       preLoaderRoute: typeof GalleryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/future-of-african-education': {
+      id: '/future-of-african-education'
+      path: '/future-of-african-education'
+      fullPath: '/future-of-african-education'
+      preLoaderRoute: typeof FutureOfAfricanEducationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/founder': {
@@ -750,11 +777,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/gportal/': {
+      id: '/gportal/'
+      path: '/gportal'
+      fullPath: '/gportal/'
+      preLoaderRoute: typeof GportalIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog/': {
       id: '/blog/'
       path: '/blog'
       fullPath: '/blog/'
       preLoaderRoute: typeof BlogIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/gportal/$module': {
+      id: '/gportal/$module'
+      path: '/gportal/$module'
+      fullPath: '/gportal/$module'
+      preLoaderRoute: typeof GportalModuleRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/$slug': {
@@ -896,8 +937,8 @@ const rootRouteChildren: RootRouteChildren = {
   EdtechRoute: EdtechRoute,
   FaqRoute: FaqRoute,
   FounderRoute: FounderRoute,
+  FutureOfAfricanEducationRoute: FutureOfAfricanEducationRoute,
   GalleryRoute: GalleryRoute,
-  GportalRoute: GportalRoute,
   GssiRoute: GssiRoute,
   LeadershipRoute: LeadershipRoute,
   PrivacyRoute: PrivacyRoute,
@@ -913,7 +954,9 @@ const rootRouteChildren: RootRouteChildren = {
   TestimonialsRoute: TestimonialsRoute,
   ApiChatRoute: ApiChatRoute,
   BlogSlugRoute: BlogSlugRoute,
+  GportalModuleRoute: GportalModuleRoute,
   BlogIndexRoute: BlogIndexRoute,
+  GportalIndexRoute: GportalIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

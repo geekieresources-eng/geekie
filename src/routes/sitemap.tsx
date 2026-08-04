@@ -16,11 +16,13 @@ export const Route = createFileRoute("/sitemap")({
 });
 
 const groups = [
-  { t: "Company", l: [["/", "Home"], ["/about", "About Us"], ["/founder", "Founder"], ["/leadership", "Leadership"], ["/careers", "Careers"], ["/testimonials", "Testimonials"], ["/gallery", "Gallery"], ["/contact", "Contact"]] },
+  { t: "Platform", l: [["/gportal", "GPortal Suite"], ["/schooldos", "SchoolDOS™"], ["/sstf", "SSTF® Framework"], ["/demo", "Book a Demo"]] },
+  { t: "Company", l: [["/", "Home"], ["/about", "About Us"], ["/founder", "Founder"], ["/careers", "Careers"], ["/testimonials", "Testimonials"], ["/gallery", "Gallery"], ["/contact", "Contact"]] },
   { t: "Solutions", l: [["/solutions", "Solutions Overview"], ["/edtech", "EdTech Services"], ["/research", "Academic Research"], ["/consultancy", "Consultancy Services"]] },
-  { t: "Academy", l: [["/academy", "Tech Skills Academy"], ["/blog", "AI Research Blog"]] },
+  { t: "Institute & Research", l: [["/gssi", "GPortal Smart School Institute"], ["/academy", "Tech Skills Academy"], ["/future-of-african-education", "The Future of African Education"], ["/smart-school-revolution", "Smart School Revolution"], ["/blog", "AI Research Blog"]] },
   { t: "Legal", l: [["/privacy", "Privacy Policy"], ["/terms", "Terms & Conditions"], ["/cookies", "Cookie Policy"], ["/faq", "FAQ"]] },
 ] as const;
+
 
 function SitemapPage() {
   return (
