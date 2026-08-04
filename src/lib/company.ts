@@ -12,7 +12,10 @@ export const COMPANY = {
   email: "geekiesolutions@gmail.com",
   phones: ["+2347039485184", "+2347084336702"],
   whatsapp: "2347039485184",
+  /** Public scheduling link (Calendly/Google Calendar). Leave empty until one exists. */
+  schedulingUrl: "",
 } as const;
+
 
 /** Programmes, sponsorships and support Geekie has genuinely received. */
 export const SUPPORT_PROGRAMMES = [

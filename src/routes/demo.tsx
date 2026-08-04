@@ -1,10 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { supabase } from "@/integrations/supabase/client";
+import { submitDemoRequest } from "@/lib/demo.functions";
 import { COMPANY } from "@/lib/company";
-import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock } from "lucide-react";
+import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus } from "lucide-react";
+
 
 const TITLE = "Book a Demo — GPortal Suite | Geekie I-Solutions";
 const DESC =
@@ -37,6 +39,8 @@ function DemoPage() {
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [emailed, setEmailed] = useState(false);
+  const submit = useServerFn(submitDemoRequest);
 
   const set = (k: keyof typeof empty) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -45,30 +49,28 @@ function DemoPage() {
     e.preventDefault();
     setStatus("loading");
     setErrorMsg(null);
-    const message = [
-      `Role: ${form.role}`,
-      `Institution size: ${form.size}`,
-      `Phone: ${form.phone || "—"}`,
-      `Preferred date/time: ${form.preferred || "—"}`,
-      "",
-      form.message.trim() || "(no additional notes)",
-    ].join("\n");
-
-    const { error } = await supabase.from("contact_messages").insert({
-      name: form.name.trim(),
-      email: form.email.trim(),
-      organisation: form.organisation.trim() || null,
-      subject: "Demo request — GPortal Suite",
-      message,
-    });
-    if (error) {
+    try {
+      const res = await submit({
+        data: {
+          name: form.name.trim(),
+          email: form.email.trim(),
+          phone: form.phone.trim(),
+          organisation: form.organisation.trim(),
+          role: form.role,
+          size: form.size,
+          preferred: form.preferred.trim(),
+          message: form.message.trim(),
+        },
+      });
+      setEmailed(Boolean(res?.delivery?.confirmationEmail));
+      setStatus("success");
+      setForm(empty);
+    } catch (err) {
       setStatus("error");
-      setErrorMsg(error.message);
-      return;
+      setErrorMsg(err instanceof Error ? err.message : "Something went wrong. Please try again.");
     }
-    setStatus("success");
-    setForm(empty);
   };
+
 
   const field = "mt-1.5 w-full rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--sky-bright)]";
 
@@ -87,9 +89,18 @@ function DemoPage() {
               <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--ember)]" />
               <h2 className="mt-5 font-display text-2xl font-bold">Demo request received</h2>
               <p className="mt-3 text-muted-foreground max-w-md mx-auto">
-                Our team will contact you to confirm a date and time. For anything urgent, call {COMPANY.phones[0]}.
+                {emailed
+                  ? "A confirmation email is on its way. Our team will contact you to confirm a date and time."
+                  : "Our team will contact you to confirm a date and time."}{" "}
+                For anything urgent, call {COMPANY.phones[0]}.
               </p>
-              <button className="btn-primary mt-7" onClick={() => setStatus("idle")}>Book another demo</button>
+              {COMPANY.schedulingUrl ? (
+                <a href={COMPANY.schedulingUrl} target="_blank" rel="noopener noreferrer" className="btn-accent mt-7 inline-flex">
+                  <CalendarPlus className="h-4 w-4" /> Pick a slot in our calendar
+                </a>
+              ) : null}
+              <button className="btn-primary mt-7 ml-3" onClick={() => setStatus("idle")}>Book another demo</button>
+
             </div>
           ) : (
             <form onSubmit={onSubmit} className="grid sm:grid-cols-2 gap-5">
