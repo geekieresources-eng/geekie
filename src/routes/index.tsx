@@ -130,6 +130,71 @@ function HomePage() {
       {/* FEATURED PROGRAMMES — admin-managed flyers with registration */}
       <FeaturedProgrammes />
 
+      {/* GPORTAL SUITE */}
+      <section className="container-x py-24">
+        <div className="max-w-2xl">
+          <span className="eyebrow" style={{ color: "var(--deep)", background: "color-mix(in oklch, var(--deep) 8%, transparent)", borderColor: "color-mix(in oklch, var(--deep) 20%, transparent)" }}>
+            The EdTech Platform
+          </span>
+          <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold">
+            GPortal Suite — one operating system for the whole school.
+          </h2>
+          <p className="mt-4 text-muted-foreground text-lg">
+            Sixteen connected modules replace disconnected spreadsheets, registers and paper files. Administration,
+            academics, finance and guidance finally share one data layer.
+          </p>
+        </div>
+
+        <div className="mt-12 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          {GPORTAL_MODULES.slice(0, 8).map((m) => (
+            <Link
+              key={m.slug}
+              to="/gportal/$module"
+              params={{ module: m.slug }}
+              className="group rounded-2xl border border-border bg-card p-6 shadow-card hover:-translate-y-1 hover:border-[color:var(--sky-bright)] transition-all"
+            >
+              <h3 className="font-display text-base font-semibold leading-snug">{m.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3">{m.outcome}</p>
+              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--deep)] group-hover:gap-2.5 transition-all">
+                View module <ArrowRight className="h-4 w-4" />
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link to="/gportal" className="btn-primary">All 16 modules <ArrowRight className="h-4 w-4" /></Link>
+          <Link to="/demo" className="btn-accent">Book a demo</Link>
+        </div>
+      </section>
+
+      {/* SCHOOLDOS / SSTF / GSSI */}
+      <section className="bg-muted/40 border-y border-border">
+        <div className="container-x py-24">
+          <div className="max-w-2xl">
+            <h2 className="font-display text-4xl md:text-5xl font-bold">Software alone never transformed a school.</h2>
+            <p className="mt-4 text-muted-foreground text-lg">
+              Our EdTech practice pairs the platform with a concept, a method and an institute — so adoption survives
+              the first term.
+            </p>
+          </div>
+          <div className="mt-10 grid md:grid-cols-3 gap-5">
+            {[
+              { to: "/schooldos" as const, t: "SchoolDOS™", d: "The School Digital Operating System — the idea that a school should run on one integrated data layer, not twelve disconnected tools." },
+              { to: "/sstf" as const, t: "SSTF®", d: "Our Smart School Transformation Framework: a six-stage method that takes an institution from readiness assessment to measurable digital maturity." },
+              { to: "/gssi" as const, t: "GSSI", d: "GPortal Smart School Institute — training and certification for principals, administrators and teachers who lead the change." },
+            ].map((c) => (
+              <Link key={c.t} to={c.to} className="group rounded-2xl border border-border bg-card p-7 shadow-card hover:-translate-y-1 hover:border-[color:var(--sky-bright)] transition-all">
+                <h3 className="font-display text-xl font-semibold">{c.t}</h3>
+                <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{c.d}</p>
+                <div className="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--deep)] group-hover:gap-2.5 transition-all">
+                  Learn more <ArrowRight className="h-4 w-4" />
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
 
       {/* SOLUTIONS */}
