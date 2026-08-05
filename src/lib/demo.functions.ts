@@ -8,9 +8,12 @@ const DemoRequest = z.object({
   organisation: z.string().trim().min(2).max(160),
   role: z.string().trim().max(80),
   size: z.string().trim().max(80),
+  moduleSlug: z.string().trim().max(80).optional().default("full-suite"),
+  moduleTitle: z.string().trim().max(160).optional().default("Full GPortal Suite"),
   preferred: z.string().trim().max(120).optional().default(""),
   message: z.string().trim().max(4000).optional().default(""),
 });
+
 
 export type DemoRequestInput = z.infer<typeof DemoRequest>;
 
