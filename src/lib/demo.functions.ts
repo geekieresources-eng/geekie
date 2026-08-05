@@ -29,6 +29,7 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
     const notes = [
       `Role: ${data.role}`,
       `Institution size: ${data.size}`,
+      `Module of interest: ${data.moduleTitle}`,
       `Phone: ${data.phone || "—"}`,
       `Preferred date/time: ${data.preferred || "—"}`,
       "",
@@ -45,6 +46,22 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
       message: notes,
     });
     if (error) throw new Error(error.message);
+
+    // 1b. Persist the structured lead used by the admin analytics view
+    const { error: leadError } = await supabaseAdmin.from("demo_leads").insert({
+      full_name: data.name,
+      email: data.email,
+      phone: data.phone || null,
+      organisation: data.organisation,
+      role: data.role,
+      institution_size: data.size,
+      module_slug: data.moduleSlug || "full-suite",
+      module_title: data.moduleTitle || "Full GPortal Suite",
+      preferred_slot: data.preferred || null,
+      message: data.message || null,
+    });
+    if (leadError) console.error("[demo] lead insert failed", leadError.message);
+
 
     const delivery = { confirmationEmail: false, salesEmail: false, crmWebhook: false };
 
