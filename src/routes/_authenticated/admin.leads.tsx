@@ -91,12 +91,14 @@ function AdminLeads() {
   const maxTotal = byModule[0]?.total ?? 1;
 
   const setStatus = async (lead: Lead, status: string) => {
-    const patch: Record<string, unknown> = { status };
-    if (status !== "new") patch["last_contacted_at"] = new Date().toISOString();
+    const contactedAt = status === "new" ? null : new Date().toISOString();
     setLeads((prev) =>
-      prev.map((l) => (l.id === lead.id ? { ...l, status, last_contacted_at: (patch["last_contacted_at"] as string) ?? l.last_contacted_at } : l)),
+      prev.map((l) => (l.id === lead.id ? { ...l, status, last_contacted_at: contactedAt ?? l.last_contacted_at } : l)),
     );
-    await supabase.from("demo_leads").update(patch).eq("id", lead.id);
+    await supabase
+      .from("demo_leads")
+      .update(contactedAt ? { status, last_contacted_at: contactedAt } : { status })
+      .eq("id", lead.id);
   };
 
   const markContacted = async (lead: Lead) => {
