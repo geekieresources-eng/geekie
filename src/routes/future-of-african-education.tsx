@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import {
   OUTLOOK_PILLARS, PUBLICATIONS, PUBLICATION_KINDS, STATUS_LABEL,
+  type Publication, type PublicationStatus,
 } from "@/lib/publications";
+import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Search, FileText, ExternalLink } from "lucide-react";
 
 const SITE = "https://geekie.lovable.app";
@@ -78,18 +80,44 @@ export const Route = createFileRoute("/future-of-african-education")({
 });
 
 function FutureOfAfricanEducationPage() {
+  const [items, setItems] = useState<Publication[]>(PUBLICATIONS);
   const [q, setQ] = useState("");
   const [kind, setKind] = useState<string>("All");
   const [year, setYear] = useState<string>("All");
 
+  // Admin-managed library entries take over as soon as they load.
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase
+        .from("publications")
+        .select("id, slug, title, kind, year, status, abstract, themes, url")
+        .order("sort_order", { ascending: true })
+        .order("year", { ascending: false });
+      if (data && data.length) {
+        setItems(
+          data.map((r) => ({
+            id: r.slug ?? r.id,
+            title: r.title,
+            kind: r.kind as Publication["kind"],
+            year: r.year,
+            status: r.status as PublicationStatus,
+            abstract: r.abstract ?? "",
+            themes: r.themes ?? [],
+            ...(r.url ? { url: r.url } : {}),
+          })),
+        );
+      }
+    })();
+  }, []);
+
   const years = useMemo(
-    () => ["All", ...Array.from(new Set(PUBLICATIONS.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a))],
-    [],
+    () => ["All", ...Array.from(new Set(items.map((p) => String(p.year)))).sort((a, b) => Number(b) - Number(a))],
+    [items],
   );
 
   const results = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return PUBLICATIONS.filter((p) => {
+    return items.filter((p) => {
       if (kind !== "All" && p.kind !== kind) return false;
       if (year !== "All" && String(p.year) !== year) return false;
       if (!needle) return true;
@@ -99,7 +127,7 @@ function FutureOfAfricanEducationPage() {
         p.themes.some((t) => t.toLowerCase().includes(needle))
       );
     });
-  }, [q, kind, year]);
+  }, [items, q, kind, year]);
 
   const field =
     "rounded-lg border border-border bg-background px-3.5 py-2.5 text-sm outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--sky-bright)]";

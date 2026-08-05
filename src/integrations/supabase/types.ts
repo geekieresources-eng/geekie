@@ -282,6 +282,60 @@ export type Database = {
         }
         Relationships: []
       }
+      demo_leads: {
+        Row: {
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          institution_size: string | null
+          last_contacted_at: string | null
+          message: string | null
+          module_slug: string
+          module_title: string
+          organisation: string
+          phone: string | null
+          preferred_slot: string | null
+          role: string | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          full_name: string
+          id?: string
+          institution_size?: string | null
+          last_contacted_at?: string | null
+          message?: string | null
+          module_slug?: string
+          module_title?: string
+          organisation: string
+          phone?: string | null
+          preferred_slot?: string | null
+          role?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          full_name?: string
+          id?: string
+          institution_size?: string | null
+          last_contacted_at?: string | null
+          message?: string | null
+          module_slug?: string
+          module_title?: string
+          organisation?: string
+          phone?: string | null
+          preferred_slot?: string | null
+          role?: string | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       featured_programmes: {
         Row: {
           created_at: string
@@ -493,6 +547,54 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      publications: {
+        Row: {
+          abstract: string
+          created_at: string
+          id: string
+          is_published: boolean
+          kind: string
+          slug: string
+          sort_order: number
+          status: string
+          themes: string[]
+          title: string
+          updated_at: string
+          url: string | null
+          year: number
+        }
+        Insert: {
+          abstract?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          slug: string
+          sort_order?: number
+          status?: string
+          themes?: string[]
+          title: string
+          updated_at?: string
+          url?: string | null
+          year?: number
+        }
+        Update: {
+          abstract?: string
+          created_at?: string
+          id?: string
+          is_published?: boolean
+          kind?: string
+          slug?: string
+          sort_order?: number
+          status?: string
+          themes?: string[]
+          title?: string
+          updated_at?: string
+          url?: string | null
+          year?: number
+        }
+        Relationships: []
       }
       testimonials: {
         Row: {
