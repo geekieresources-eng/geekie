@@ -5,6 +5,7 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import { submitDemoRequest } from "@/lib/demo.functions";
 import { COMPANY } from "@/lib/company";
+import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus } from "lucide-react";
 
 
@@ -33,7 +34,9 @@ export const Route = createFileRoute("/demo")({
 const roles = ["Proprietor / Board", "Principal / Head of School", "Administrator / Registrar", "Bursar / Finance", "Teacher", "Government / Agency", "NGO / Development Partner", "Other"];
 const sizes = ["Under 200 learners", "200 – 500 learners", "500 – 1,000 learners", "Over 1,000 learners"];
 
-const empty = { name: "", email: "", phone: "", organisation: "", role: roles[0], size: sizes[0], preferred: "", message: "" };
+const moduleOptions = [{ slug: "full-suite", title: "Full GPortal Suite" }, ...GPORTAL_MODULES.map((m) => ({ slug: m.slug, title: m.title }))];
+
+const empty = { name: "", email: "", phone: "", organisation: "", role: roles[0], size: sizes[0], moduleSlug: "full-suite", preferred: "", message: "" };
 
 function DemoPage() {
   const [form, setForm] = useState(empty);
@@ -58,6 +61,8 @@ function DemoPage() {
           organisation: form.organisation.trim(),
           role: form.role,
           size: form.size,
+          moduleSlug: form.moduleSlug,
+          moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
           preferred: form.preferred.trim(),
           message: form.message.trim(),
         },
@@ -126,6 +131,11 @@ function DemoPage() {
               <label className="text-sm font-medium">Institution size
                 <select value={form.size} onChange={set("size")} className={field}>
                   {sizes.map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </label>
+              <label className="text-sm font-medium sm:col-span-2">Module of interest
+                <select value={form.moduleSlug} onChange={set("moduleSlug")} className={field}>
+                  {moduleOptions.map((m) => <option key={m.slug} value={m.slug}>{m.title}</option>)}
                 </select>
               </label>
               <label className="text-sm font-medium sm:col-span-2">Preferred date &amp; time
