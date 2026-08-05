@@ -86,19 +86,21 @@ function HomePage() {
         />
         <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[color:var(--deep-2)]" />
         <div className="container-x relative py-24 md:py-36">
-          <span className="eyebrow"><Sparkles className="h-3 w-3" /> Global Technology Innovation</span>
+          <span className="eyebrow"><Sparkles className="h-3 w-3" /> Africa&apos;s School Digital Transformation Company</span>
           <h1 className="mt-6 font-display text-5xl md:text-7xl font-bold text-white leading-[1.02] max-w-5xl">
-            Empowering Minds, <span className="text-gradient">Driving Innovations</span>
+            Leading Africa&apos;s <span className="text-gradient">Smart School Revolution</span>
           </h1>
           <p className="mt-6 max-w-2xl text-lg md:text-xl text-white/80">
-            We build intelligent software, develop future technology leaders, and transform businesses through AI,
-            software engineering, and digital innovation — from Abakaliki to the world.
+            We build GPortal Suite — the AI-powered School Digital Operating System that runs admissions, results,
+            examinations, finance, attendance and career guidance on one platform — and we walk schools through the
+            change with our SSTF® transformation framework.
           </p>
           <div className="mt-9 flex flex-wrap gap-3">
-            <Link to="/solutions" className="btn-primary">Explore Solutions <ArrowRight className="h-4 w-4" /></Link>
-            <Link to="/academy" className="btn-accent">Learn Tech Skills</Link>
-            <Link to="/contact" className="btn-ghost-light">Partner With Us</Link>
+            <Link to="/gportal" className="btn-primary">Explore GPortal Suite <ArrowRight className="h-4 w-4" /></Link>
+            <Link to="/demo" className="btn-accent">Book a Demo</Link>
+            <Link to="/smart-school-revolution" className="btn-ghost-light">Join the Revolution</Link>
           </div>
+
 
           {/* Trust strip */}
           <div className="mt-16 grid grid-cols-2 md:grid-cols-4 gap-4">
