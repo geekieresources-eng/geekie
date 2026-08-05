@@ -7,6 +7,7 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { HomeArticles } from "@/components/site/HomeArticles";
 import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import { FeaturedProgrammes } from "@/components/site/FeaturedProgrammes";
+import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 
 import heroImg from "@/assets/hero-ai.jpg";
 import ogImage from "@/assets/og-image.jpg";
@@ -15,13 +16,13 @@ import founder from "@/assets/founder.jpg.asset.json";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { name: "description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
+      { title: "Geekie I-Solutions — Africa's School Digital Transformation Company" },
+      { name: "description", content: "Geekie I-Solutions builds GPortal Suite, Africa's AI-powered School Digital Operating System, and leads school digital transformation through SchoolDOS™, the SSTF® framework and GSSI training." },
       // Open Graph (Facebook, LinkedIn, WhatsApp, most platforms)
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { property: "og:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
+      { property: "og:description", content: "Geekie I-Solutions builds GPortal Suite, Africa's AI-powered School Digital Operating System, and leads school digital transformation through SchoolDOS™, the SSTF® framework and GSSI training." },
       { property: "og:url", content: "/" },
       { property: "og:image", content: ogImage },
       { property: "og:image:width", content: "1216" },
@@ -33,7 +34,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:site", content: "@GeekieResources" },
       { name: "twitter:creator", content: "@GeekieResources" },
       { name: "twitter:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
-      { name: "twitter:description", content: "Global technology innovation company building AI, software, data, EdTech, and digital transformation solutions — training 40,000+ professionals across Nigeria and Africa." },
+      { name: "twitter:description", content: "Geekie I-Solutions builds GPortal Suite, Africa's AI-powered School Digital Operating System, and leads school digital transformation through SchoolDOS™, the SSTF® framework and GSSI training." },
       { name: "twitter:image", content: ogImage },
       { name: "twitter:image:alt", content: "Geekie I-Solutions Limited" },
       // LinkedIn (uses og:*) + extra hints
