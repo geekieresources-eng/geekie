@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Brain, Code2, ShieldCheck, BarChart3, GraduationCap, Database,
-  ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2,
+  ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2, Globe2,
 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { HomeArticles } from "@/components/site/HomeArticles";
@@ -11,6 +11,7 @@ import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 
 import heroImg from "@/assets/hero-ai.jpg";
 import ogImage from "@/assets/og-image.jpg";
+import globeNetwork from "@/assets/globe-network.jpg";
 import founder from "@/assets/founder.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
