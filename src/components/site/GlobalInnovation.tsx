@@ -7,7 +7,10 @@ import { INNOVATION_SECTION_KEY, trackSectionEvent } from "@/lib/track";
 
 import innovationBg from "@/assets/innovation-bg.jpg";
 
+export type InnovationSlot = "after-gportal" | "before-ecosystem" | "after-ecosystem";
+
 type SectionRow = {
+  placement: string;
   eyebrow: string;
   heading: string;
   heading_highlight: string;
@@ -28,6 +31,7 @@ type Milestone = {
 };
 
 const FALLBACK: SectionRow = {
+  placement: "before-ecosystem",
   eyebrow: "Global Technology Innovation",
   heading: "Empowering Minds,",
   heading_highlight: "Driving Innovations",
@@ -74,8 +78,8 @@ function CtaLink({
   );
 }
 
-export function GlobalInnovation() {
-  const [section, setSection] = useState<SectionRow>(FALLBACK);
+export function GlobalInnovation({ slot }: { slot: InnovationSlot }) {
+  const [section, setSection] = useState<SectionRow | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
   const [active, setActive] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
@@ -87,7 +91,7 @@ export function GlobalInnovation() {
         supabase
           .from("innovation_section")
           .select(
-            "eyebrow,heading,heading_highlight,body,background_image_url,cta_primary_label,cta_primary_href,cta_secondary_label,cta_secondary_href",
+            "placement,eyebrow,heading,heading_highlight,body,background_image_url,cta_primary_label,cta_primary_href,cta_secondary_label,cta_secondary_href",
           )
           .eq("is_active", true)
           .order("updated_at", { ascending: false })
@@ -99,12 +103,15 @@ export function GlobalInnovation() {
           .eq("is_published", true)
           .order("sort_order"),
       ]);
-      if (s) setSection(s as SectionRow);
+      setSection((s as SectionRow) ?? FALLBACK);
       setMilestones((m as Milestone[]) ?? []);
     })();
   }, []);
 
+  const visible = Boolean(section) && section!.placement === slot;
+
   useEffect(() => {
+    if (!visible) return;
     const el = rootRef.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -119,12 +126,14 @@ export function GlobalInnovation() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [visible]);
 
   const moduleTitle = useMemo(() => {
     const map = new Map(GPORTAL_MODULES.map((m) => [m.slug, m.title]));
     return (slug: string | null) => (slug ? (map.get(slug) ?? null) : null);
   }, []);
+
+  if (!section || !visible) return null;
 
   const bg = section.background_image_url || innovationBg;
 
