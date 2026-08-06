@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Brain, Code2, ShieldCheck, BarChart3, GraduationCap, Database,
-  ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2,
+  ArrowRight, Sparkles, Users, MapPin, Award, CheckCircle2, Globe2,
 } from "lucide-react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { HomeArticles } from "@/components/site/HomeArticles";
@@ -11,6 +11,7 @@ import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 
 import heroImg from "@/assets/hero-ai.jpg";
 import ogImage from "@/assets/og-image.jpg";
+import globeNetwork from "@/assets/globe-network.jpg";
 import founder from "@/assets/founder.jpg.asset.json";
 
 export const Route = createFileRoute("/")({
@@ -166,6 +167,39 @@ function HomePage() {
         <div className="mt-8 flex flex-wrap gap-3">
           <Link to="/gportal" className="btn-primary">All 16 modules <ArrowRight className="h-4 w-4" /></Link>
           <Link to="/demo" className="btn-accent">Book a demo</Link>
+        </div>
+      </section>
+
+      {/* GLOBAL TECHNOLOGY INNOVATION */}
+      <section className="container-x py-24">
+        <div className="grid lg:grid-cols-[1.1fr_1fr] gap-12 items-center">
+          <div>
+            <span className="eyebrow" style={{ color: "var(--sky-bright)", background: "color-mix(in oklch, var(--sky-bright) 10%, transparent)", borderColor: "color-mix(in oklch, var(--sky-bright) 25%, transparent)" }}>
+              <Globe2 className="h-3 w-3" /> Global Technology Innovation
+            </span>
+            <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold">
+              Empowering Minds, <span className="text-gradient">Driving Innovations</span>
+            </h2>
+            <p className="mt-4 text-muted-foreground text-lg leading-relaxed">
+              Beyond the classroom, Geekie I-Solutions is a global technology innovation company.
+              We build intelligent software, develop future technology leaders, and transform organisations
+              through AI, software engineering, data intelligence, cybersecurity, and digital transformation
+              — from Abakaliki to the world.
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link to="/solutions" className="btn-primary">Explore Solutions <ArrowRight className="h-4 w-4" /></Link>
+              <Link to="/about" className="btn-accent">About Us</Link>
+            </div>
+          </div>
+          <div className="relative">
+            <div className="absolute -inset-6 rounded-3xl bg-gradient-to-br from-[color:var(--sky-bright)] to-[color:var(--deep)] opacity-25 blur-2xl" />
+            <img
+              src={globeNetwork}
+              alt="Global technology network connecting Africa and the world"
+              loading="lazy"
+              className="relative rounded-3xl shadow-card [animation:spin_40s_linear_infinite] motion-reduce:animate-none"
+            />
+          </div>
         </div>
       </section>
 
