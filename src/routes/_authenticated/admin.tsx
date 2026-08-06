@@ -6,7 +6,7 @@ import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
   Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon, Sparkles,
-  Library, BarChart3,
+  Library, BarChart3, Globe2,
 } from "lucide-react";
 
 
@@ -38,6 +38,7 @@ const nav = [
   { to: "/admin/gallery", label: "Gallery", icon: ImageIcon },
   { to: "/admin/blog", label: "Blog Posts", icon: BookOpen },
   { to: "/admin/publications", label: "Publications", icon: Library },
+  { to: "/admin/innovation", label: "Global Innovation Section", icon: Globe2 },
   { to: "/admin/leads", label: "Demo Lead Analytics", icon: BarChart3 },
 ];
 

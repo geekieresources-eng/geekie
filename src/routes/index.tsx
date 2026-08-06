@@ -7,6 +7,8 @@ import { SiteLayout } from "@/components/site/SiteLayout";
 import { HomeArticles } from "@/components/site/HomeArticles";
 import { ClientsMarquee } from "@/components/site/ClientsMarquee";
 import { FeaturedProgrammes } from "@/components/site/FeaturedProgrammes";
+import { GlobalInnovation } from "@/components/site/GlobalInnovation";
+import { SectionScrollspy } from "@/components/site/SectionScrollspy";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 
 import heroImg from "@/assets/hero-ai.jpg";
@@ -132,8 +134,10 @@ function HomePage() {
       {/* FEATURED PROGRAMMES — admin-managed flyers with registration */}
       <FeaturedProgrammes />
 
+      <SectionScrollspy />
+
       {/* GPORTAL SUITE */}
-      <section className="container-x py-24">
+      <section id="edtech-platform" className="container-x py-24 scroll-mt-32">
         <div className="max-w-2xl">
           <span className="eyebrow" style={{ color: "var(--deep)", background: "color-mix(in oklch, var(--deep) 8%, transparent)", borderColor: "color-mix(in oklch, var(--deep) 20%, transparent)" }}>
             The EdTech Platform
@@ -171,6 +175,7 @@ function HomePage() {
       </section>
 
       {/* GLOBAL TECHNOLOGY INNOVATION — admin-managed, see /admin/innovation */}
+      <GlobalInnovation slot="after-gportal" />
 
 
       {/* SCHOOLDOS / SSTF / GSSI */}
@@ -202,8 +207,10 @@ function HomePage() {
       </section>
 
 
+      <GlobalInnovation slot="before-ecosystem" />
+
       {/* SOLUTIONS */}
-      <section className="container-x py-24">
+      <section id="technology-ecosystem" className="container-x py-24 scroll-mt-32">
         <div className="max-w-2xl">
           <span className="eyebrow" style={{ color: "var(--deep)", background: "color-mix(in oklch, var(--deep) 8%, transparent)", borderColor: "color-mix(in oklch, var(--deep) 20%, transparent)" }}>
             Technology Ecosystem
@@ -235,6 +242,8 @@ function HomePage() {
           ))}
         </div>
       </section>
+
+      <GlobalInnovation slot="after-ecosystem" />
 
       {/* ACADEMY PREVIEW */}
       <section className="bg-muted/40 border-y border-border">
