@@ -417,6 +417,93 @@ export type Database = {
         }
         Relationships: []
       }
+      innovation_milestones: {
+        Row: {
+          created_at: string
+          detail: string
+          id: string
+          is_published: boolean
+          module_slug: string | null
+          sort_order: number
+          title: string
+          updated_at: string
+          year: string
+        }
+        Insert: {
+          created_at?: string
+          detail?: string
+          id?: string
+          is_published?: boolean
+          module_slug?: string | null
+          sort_order?: number
+          title: string
+          updated_at?: string
+          year: string
+        }
+        Update: {
+          created_at?: string
+          detail?: string
+          id?: string
+          is_published?: boolean
+          module_slug?: string | null
+          sort_order?: number
+          title?: string
+          updated_at?: string
+          year?: string
+        }
+        Relationships: []
+      }
+      innovation_section: {
+        Row: {
+          background_image_url: string | null
+          body: string
+          created_at: string
+          cta_primary_href: string
+          cta_primary_label: string
+          cta_secondary_href: string
+          cta_secondary_label: string
+          eyebrow: string
+          heading: string
+          heading_highlight: string
+          id: string
+          is_active: boolean
+          placement: string
+          updated_at: string
+        }
+        Insert: {
+          background_image_url?: string | null
+          body?: string
+          created_at?: string
+          cta_primary_href?: string
+          cta_primary_label?: string
+          cta_secondary_href?: string
+          cta_secondary_label?: string
+          eyebrow?: string
+          heading?: string
+          heading_highlight?: string
+          id?: string
+          is_active?: boolean
+          placement?: string
+          updated_at?: string
+        }
+        Update: {
+          background_image_url?: string | null
+          body?: string
+          created_at?: string
+          cta_primary_href?: string
+          cta_primary_label?: string
+          cta_secondary_href?: string
+          cta_secondary_label?: string
+          eyebrow?: string
+          heading?: string
+          heading_highlight?: string
+          id?: string
+          is_active?: boolean
+          placement?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       job_postings: {
         Row: {
           created_at: string
@@ -593,6 +680,36 @@ export type Database = {
           updated_at?: string
           url?: string | null
           year?: number
+        }
+        Relationships: []
+      }
+      section_events: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          label: string | null
+          module_slug: string | null
+          path: string | null
+          section: string
+        }
+        Insert: {
+          created_at?: string
+          event_type: string
+          id?: string
+          label?: string | null
+          module_slug?: string | null
+          path?: string | null
+          section: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          label?: string | null
+          module_slug?: string | null
+          path?: string | null
+          section?: string
         }
         Relationships: []
       }
