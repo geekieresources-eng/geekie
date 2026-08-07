@@ -2,12 +2,14 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
+import { InnovationSectionView } from "@/components/site/GlobalInnovation";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2, Save, BarChart3 } from "lucide-react";
+import { Loader2, Plus, Trash2, Save, BarChart3, Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/innovation")({
   component: AdminInnovation,
 });
+
 
 type SectionRow = {
   id: string;
