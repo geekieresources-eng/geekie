@@ -180,14 +180,12 @@ function AdminDashboard() {
         { date: d.slice(5), Leads: 0, Messages: 0, Registrations: 0, Applications: 0, "Chat sessions": 0 },
       ]),
     );
-    const add = (list: Dated[], key: keyof ReturnType<typeof Object>) => void 0;
     const bump = (list: Dated[], field: "Leads" | "Messages" | "Registrations" | "Applications" | "Chat sessions") => {
       list.forEach((x) => {
         const row = base.get(dayKey(x.created_at));
         if (row) row[field] += 1;
       });
     };
-    void add;
     bump(leads, "Leads");
     bump(messages, "Messages");
     bump(registrations, "Registrations");
