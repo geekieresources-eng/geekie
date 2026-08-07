@@ -3,13 +3,13 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, Globe2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
-import { INNOVATION_SECTION_KEY, trackSectionEvent } from "@/lib/track";
+import { INNOVATION_SECTION_KEY, ctaTypeFor, trackSectionEvent } from "@/lib/track";
 
 import innovationBg from "@/assets/innovation-bg.jpg";
 
 export type InnovationSlot = "after-gportal" | "before-ecosystem" | "after-ecosystem";
 
-type SectionRow = {
+export type SectionRow = {
   placement: string;
   eyebrow: string;
   heading: string;
@@ -22,7 +22,7 @@ type SectionRow = {
   cta_secondary_href: string;
 };
 
-type Milestone = {
+export type Milestone = {
   id: string;
   year: string;
   title: string;
@@ -49,24 +49,46 @@ function CtaLink({
   label,
   className,
   moduleSlug,
+  interactive,
 }: {
   href: string;
   label: string;
   className: string;
   moduleSlug?: string | null;
+  interactive: boolean;
 }) {
   const isInternal = href.startsWith("/");
-  const onClick = () =>
+  const ctaType = ctaTypeFor(href, label);
+  const onClick = () => {
+    if (!interactive) return;
     trackSectionEvent({
       section: INNOVATION_SECTION_KEY,
-      eventType: href.startsWith("/demo") ? "demo_booking_click" : "cta_click",
-      label,
+      eventType: ctaType === "demo" ? "demo_booking_click" : "cta_click",
+      label: `${label} · ${ctaType}`,
       moduleSlug: moduleSlug ?? null,
     });
+  };
+
+  if (!interactive) {
+    return (
+      <span className={className} aria-disabled="true">
+        {label} <ArrowRight className="h-4 w-4" />
+      </span>
+    );
+  }
 
   if (isInternal) {
+    const [pathname] = href.split("?");
+    const attributed = pathname === "/demo" || pathname === "/contact" || pathname === "/consultancy";
     return (
-      <Link to={href as never} onClick={onClick} className={className}>
+      <Link
+        to={pathname as never}
+        {...(attributed
+          ? { search: { source: INNOVATION_SECTION_KEY, cta: ctaType } as never }
+          : {})}
+        onClick={onClick}
+        className={className}
+      >
         {label} <ArrowRight className="h-4 w-4" />
       </Link>
     );
@@ -78,10 +100,218 @@ function CtaLink({
   );
 }
 
+/**
+ * Presentational section — used by the home page and by the admin live preview.
+ */
+export function InnovationSectionView({
+  section,
+  milestones,
+  revealed = true,
+  interactive = true,
+  eager = false,
+}: {
+  section: SectionRow;
+  milestones: Milestone[];
+  revealed?: boolean;
+  interactive?: boolean;
+  eager?: boolean;
+}) {
+  const [active, setActive] = useState<string | null>(null);
+  const itemRefs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  const moduleTitle = useMemo(() => {
+    const map = new Map(GPORTAL_MODULES.map((m) => [m.slug, m.title]));
+    return (slug: string | null) => (slug ? (map.get(slug) ?? null) : null);
+  }, []);
+
+  const bg = section.background_image_url || innovationBg;
+
+  const onKeyDown = (e: React.KeyboardEvent, index: number) => {
+    const last = milestones.length - 1;
+    let next: number | null = null;
+    if (e.key === "ArrowRight") next = index === last ? 0 : index + 1;
+    else if (e.key === "ArrowLeft") next = index === 0 ? last : index - 1;
+    else if (e.key === "Home") next = 0;
+    else if (e.key === "End") next = last;
+    else if (e.key === "Escape") {
+      setActive(null);
+      return;
+    }
+    if (next !== null) {
+      e.preventDefault();
+      itemRefs.current[next]?.focus();
+    }
+  };
+
+  return (
+    <div className="relative overflow-hidden surface-deep">
+      <img
+        src={bg}
+        alt=""
+        aria-hidden="true"
+        loading={eager ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={eager ? "high" : "low"}
+        sizes="100vw"
+        width={1920}
+        height={1088}
+        className="absolute inset-0 h-full w-full object-cover opacity-45"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--deep-2)] via-[color:var(--deep-2)]/85 to-transparent" />
+
+      <div className="container-x relative py-24">
+        <div className="max-w-2xl">
+          <span
+            className="eyebrow"
+            style={{
+              color: "var(--sky-bright)",
+              background: "color-mix(in oklch, var(--sky-bright) 12%, transparent)",
+              borderColor: "color-mix(in oklch, var(--sky-bright) 30%, transparent)",
+            }}
+          >
+            <Globe2 className="h-3 w-3" aria-hidden="true" /> {section.eyebrow}
+          </span>
+          <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold text-white">
+            {section.heading} <span className="text-gradient">{section.heading_highlight}</span>
+          </h2>
+          <p className="mt-4 text-white/75 text-lg leading-relaxed">{section.body}</p>
+          <div className="mt-7 flex flex-wrap gap-3">
+            <CtaLink
+              href={section.cta_primary_href}
+              label={section.cta_primary_label}
+              className="btn-primary"
+              interactive={interactive}
+            />
+            <CtaLink
+              href={section.cta_secondary_href}
+              label={section.cta_secondary_label}
+              className="btn-accent"
+              interactive={interactive}
+            />
+          </div>
+        </div>
+
+        {milestones.length > 0 && (
+          <div className="mt-16">
+            <h3
+              id="innovation-timeline-label"
+              className="text-xs uppercase tracking-[0.2em] text-white/55 font-semibold"
+            >
+              Innovation timeline
+            </h3>
+
+            <div className="relative mt-8">
+              <div className="absolute left-0 right-0 top-[11px] h-px bg-white/15" aria-hidden="true" />
+              <div
+                aria-hidden="true"
+                className="absolute left-0 top-[11px] h-px bg-gradient-to-r from-[color:var(--sky-bright)] to-[color:var(--ember)] transition-[width] duration-[1400ms] ease-out motion-reduce:transition-none"
+                style={{ width: revealed ? "100%" : "0%" }}
+              />
+
+              <ol
+                aria-labelledby="innovation-timeline-label"
+                className="relative flex gap-5 overflow-x-auto pb-4 snap-x"
+              >
+                {milestones.map((ms, i) => {
+                  const isActive = active === ms.id;
+                  const mt = moduleTitle(ms.module_slug);
+                  return (
+                    <li
+                      key={ms.id}
+                      className="snap-start shrink-0 w-[16rem] transition-all duration-700 motion-reduce:transition-none"
+                      style={{
+                        opacity: revealed ? 1 : 0,
+                        transform: revealed ? "translateY(0)" : "translateY(14px)",
+                        transitionDelay: `${i * 110}ms`,
+                      }}
+                    >
+                      <button
+                        type="button"
+                        ref={(el) => {
+                          itemRefs.current[i] = el;
+                        }}
+                        aria-expanded={isActive}
+                        aria-controls={`milestone-detail-${ms.id}`}
+                        aria-label={`${ms.year}: ${ms.title}. Show details`}
+                        onKeyDown={(e) => onKeyDown(e, i)}
+                        onClick={() => setActive((c) => (c === ms.id ? null : ms.id))}
+                        onMouseEnter={() => {
+                          setActive(ms.id);
+                          if (interactive)
+                            trackSectionEvent({
+                              section: INNOVATION_SECTION_KEY,
+                              eventType: "milestone_hover",
+                              label: `${ms.year} — ${ms.title}`,
+                              moduleSlug: ms.module_slug,
+                            });
+                        }}
+                        onMouseLeave={() => setActive((c) => (c === ms.id ? null : c))}
+                        onFocus={() => setActive(ms.id)}
+                        onBlur={() => setActive((c) => (c === ms.id ? null : c))}
+                        className="block w-full text-left rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--sky-bright)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--deep-2)]"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={`block h-[22px] w-[22px] rounded-full border-2 transition-all duration-300 motion-reduce:transition-none ${
+                            isActive
+                              ? "bg-[color:var(--ember)] border-[color:var(--ember)] scale-110 shadow-glow"
+                              : "bg-[color:var(--deep-2)] border-white/40"
+                          }`}
+                        />
+                        <span
+                          className={`mt-5 block rounded-2xl border p-5 transition-all duration-300 motion-reduce:transition-none ${
+                            isActive
+                              ? "border-[color:var(--sky-bright)] bg-white/12 -translate-y-1"
+                              : "border-white/12 bg-white/5"
+                          }`}
+                        >
+                          <span className="block font-display text-2xl font-bold text-white">{ms.year}</span>
+                          <span className="mt-1 block text-sm font-semibold text-white/85 leading-snug">
+                            {ms.title}
+                          </span>
+                          <span
+                            id={`milestone-detail-${ms.id}`}
+                            className="grid transition-all duration-300 motion-reduce:transition-none"
+                            style={{ gridTemplateRows: isActive ? "1fr" : "0fr" }}
+                          >
+                            <span className="overflow-hidden block">
+                              <span className="mt-3 block text-sm text-white/70 leading-relaxed">{ms.detail}</span>
+                            </span>
+                          </span>
+                        </span>
+                      </button>
+                      {mt && isActive && interactive && (
+                        <Link
+                          to="/gportal/$module"
+                          params={{ module: ms.module_slug as string }}
+                          onClick={() =>
+                            trackSectionEvent({
+                              section: INNOVATION_SECTION_KEY,
+                              eventType: "module_click",
+                              label: mt,
+                              moduleSlug: ms.module_slug,
+                            })
+                          }
+                          className="mt-3 inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-[color:var(--sky-bright)] focus-visible:ring-2 focus-visible:ring-[color:var(--sky-bright)]"
+                        >
+                          {mt} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                        </Link>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function GlobalInnovation({ slot }: { slot: InnovationSlot }) {
   const [section, setSection] = useState<SectionRow | null>(null);
   const [milestones, setMilestones] = useState<Milestone[]>([]);
-  const [active, setActive] = useState<string | null>(null);
   const [revealed, setRevealed] = useState(false);
   const rootRef = useRef<HTMLElement | null>(null);
 
@@ -128,144 +358,16 @@ export function GlobalInnovation({ slot }: { slot: InnovationSlot }) {
     return () => io.disconnect();
   }, [visible]);
 
-  const moduleTitle = useMemo(() => {
-    const map = new Map(GPORTAL_MODULES.map((m) => [m.slug, m.title]));
-    return (slug: string | null) => (slug ? (map.get(slug) ?? null) : null);
-  }, []);
-
   if (!section || !visible) return null;
-
-  const bg = section.background_image_url || innovationBg;
 
   return (
     <section
       id="global-innovation"
       ref={rootRef}
-      className="relative scroll-mt-32 overflow-hidden surface-deep"
+      aria-label="Global Technology Innovation"
+      className="scroll-mt-32"
     >
-      <img
-        src={bg}
-        alt=""
-        aria-hidden="true"
-        loading="lazy"
-        width={1920}
-        height={1088}
-        className="absolute inset-0 h-full w-full object-cover opacity-45"
-      />
-      <div className="absolute inset-0 bg-gradient-to-r from-[color:var(--deep-2)] via-[color:var(--deep-2)]/85 to-transparent" />
-
-      <div className="container-x relative py-24">
-        <div className="max-w-2xl">
-          <span
-            className="eyebrow"
-            style={{
-              color: "var(--sky-bright)",
-              background: "color-mix(in oklch, var(--sky-bright) 12%, transparent)",
-              borderColor: "color-mix(in oklch, var(--sky-bright) 30%, transparent)",
-            }}
-          >
-            <Globe2 className="h-3 w-3" /> {section.eyebrow}
-          </span>
-          <h2 className="mt-5 font-display text-4xl md:text-5xl font-bold text-white">
-            {section.heading} <span className="text-gradient">{section.heading_highlight}</span>
-          </h2>
-          <p className="mt-4 text-white/75 text-lg leading-relaxed">{section.body}</p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <CtaLink href={section.cta_primary_href} label={section.cta_primary_label} className="btn-primary" />
-            <CtaLink href={section.cta_secondary_href} label={section.cta_secondary_label} className="btn-accent" />
-          </div>
-        </div>
-
-        {milestones.length > 0 && (
-          <div className="mt-16">
-            <div className="text-xs uppercase tracking-[0.2em] text-white/55 font-semibold">
-              Innovation timeline
-            </div>
-
-            <div className="relative mt-8">
-              <div className="absolute left-0 right-0 top-[11px] h-px bg-white/15" />
-              <div
-                className="absolute left-0 top-[11px] h-px bg-gradient-to-r from-[color:var(--sky-bright)] to-[color:var(--ember)] transition-[width] duration-[1400ms] ease-out"
-                style={{ width: revealed ? "100%" : "0%" }}
-              />
-
-              <ol className="relative flex gap-5 overflow-x-auto pb-4 snap-x">
-                {milestones.map((ms, i) => {
-                  const isActive = active === ms.id;
-                  const mt = moduleTitle(ms.module_slug);
-                  return (
-                    <li
-                      key={ms.id}
-                      className="snap-start shrink-0 w-[16rem] transition-all duration-700"
-                      style={{
-                        opacity: revealed ? 1 : 0,
-                        transform: revealed ? "translateY(0)" : "translateY(14px)",
-                        transitionDelay: `${i * 110}ms`,
-                      }}
-                      onMouseEnter={() => {
-                        setActive(ms.id);
-                        trackSectionEvent({
-                          section: INNOVATION_SECTION_KEY,
-                          eventType: "milestone_hover",
-                          label: `${ms.year} — ${ms.title}`,
-                          moduleSlug: ms.module_slug,
-                        });
-                      }}
-                      onMouseLeave={() => setActive((c) => (c === ms.id ? null : c))}
-                      onFocus={() => setActive(ms.id)}
-                      onBlur={() => setActive((c) => (c === ms.id ? null : c))}
-                      tabIndex={0}
-                    >
-                      <span
-                        className={`block h-[22px] w-[22px] rounded-full border-2 transition-all duration-300 ${
-                          isActive
-                            ? "bg-[color:var(--ember)] border-[color:var(--ember)] scale-110 shadow-glow"
-                            : "bg-[color:var(--deep-2)] border-white/40"
-                        }`}
-                      />
-                      <div
-                        className={`mt-5 rounded-2xl border p-5 transition-all duration-300 ${
-                          isActive
-                            ? "border-[color:var(--sky-bright)] bg-white/12 -translate-y-1"
-                            : "border-white/12 bg-white/5"
-                        }`}
-                      >
-                        <div className="font-display text-2xl font-bold text-white">{ms.year}</div>
-                        <div className="mt-1 text-sm font-semibold text-white/85 leading-snug">{ms.title}</div>
-                        <div
-                          className="grid transition-all duration-300"
-                          style={{ gridTemplateRows: isActive ? "1fr" : "0fr" }}
-                        >
-                          <div className="overflow-hidden">
-                            <p className="mt-3 text-sm text-white/70 leading-relaxed">{ms.detail}</p>
-                            {mt && (
-                              <Link
-                                to="/gportal/$module"
-                                params={{ module: ms.module_slug as string }}
-                                onClick={() =>
-                                  trackSectionEvent({
-                                    section: INNOVATION_SECTION_KEY,
-                                    eventType: "module_click",
-                                    label: mt,
-                                    moduleSlug: ms.module_slug,
-                                  })
-                                }
-                                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[color:var(--sky-bright)]"
-                              >
-                                {mt} <ArrowRight className="h-4 w-4" />
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
-            </div>
-          </div>
-        )}
-      </div>
+      <InnovationSectionView section={section} milestones={milestones} revealed={revealed} />
     </section>
   );
 }

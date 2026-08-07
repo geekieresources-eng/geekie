@@ -285,6 +285,7 @@ export type Database = {
       demo_leads: {
         Row: {
           created_at: string
+          cta_type: string
           email: string
           full_name: string
           id: string
@@ -297,11 +298,13 @@ export type Database = {
           phone: string | null
           preferred_slot: string | null
           role: string | null
+          source: string
           status: string
           updated_at: string
         }
         Insert: {
           created_at?: string
+          cta_type?: string
           email: string
           full_name: string
           id?: string
@@ -314,11 +317,13 @@ export type Database = {
           phone?: string | null
           preferred_slot?: string | null
           role?: string | null
+          source?: string
           status?: string
           updated_at?: string
         }
         Update: {
           created_at?: string
+          cta_type?: string
           email?: string
           full_name?: string
           id?: string
@@ -331,6 +336,7 @@ export type Database = {
           phone?: string | null
           preferred_slot?: string | null
           role?: string | null
+          source?: string
           status?: string
           updated_at?: string
         }

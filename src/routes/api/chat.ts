@@ -135,22 +135,39 @@ export const Route = createFileRoute("/api/chat")({
             );
           }
 
-          // Grounding knowledge
+          // Grounding knowledge — retrieve the most relevant entries for this question
           let knowledge = "";
           try {
             const { data } = await admin
               .from("chatbot_knowledge")
-              .select("topic, content")
-              .limit(30);
+              .select("topic, content, tags")
+              .limit(200);
             if (data?.length) {
-              knowledge = data.map((k) => `### ${k.topic}\n${k.content}`).join("\n\n");
+              const question = messages
+                .filter((m) => m.role === "user")
+                .slice(-3)
+                .map((m) => m.content)
+                .join(" ")
+                .toLowerCase();
+              const terms = Array.from(
+                new Set(question.replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w.length > 3)),
+              );
+              const scored = data.map((k) => {
+                const hay = `${k.topic} ${(k.tags ?? []).join(" ")} ${k.content}`.toLowerCase();
+                const score =
+                  terms.reduce((n, t) => n + (hay.includes(t) ? 1 : 0), 0) +
+                  terms.reduce((n, t) => n + (String(k.topic).toLowerCase().includes(t) ? 2 : 0), 0);
+                return { ...k, score };
+              });
+              const top = scored.sort((a, b) => b.score - a.score).slice(0, 14);
+              knowledge = top.map((k) => `### ${k.topic}\n${k.content}`).join("\n\n");
             }
           } catch {
             /* ignore */
           }
 
           const finalSystem = knowledge
-            ? `${SYSTEM_PROMPT}\n\n---\n## Company knowledge base\n${knowledge}`
+            ? `${SYSTEM_PROMPT}\n\n---\n## Company knowledge base (authoritative — prefer these facts over your own assumptions)\n${knowledge}`
             : SYSTEM_PROMPT;
 
           const upstream = await fetch(
@@ -164,10 +181,12 @@ export const Route = createFileRoute("/api/chat")({
               },
               body: JSON.stringify({
                 model: "google/gemini-3-flash-preview",
+                temperature: 0.3,
                 messages: [{ role: "system", content: finalSystem }, ...messages],
               }),
             },
           );
+
 
           if (!upstream.ok) {
             const text = await upstream.text();
