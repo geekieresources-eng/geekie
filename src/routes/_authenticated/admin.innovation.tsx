@@ -139,12 +139,44 @@ function AdminInnovation() {
 
   return (
     <div className="space-y-10">
-      <div>
-        <h1 className="font-display text-2xl font-bold">Global Technology Innovation</h1>
-        <p className="text-sm text-muted-foreground mt-1">
-          Manage the home page section content, its placement, call-to-action buttons and timeline milestones.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="font-display text-2xl font-bold">Global Technology Innovation</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            Manage the home page section content, its placement, call-to-action buttons and timeline milestones.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => setPreview((p) => !p)}
+          aria-pressed={preview}
+          className="btn-accent min-h-11"
+        >
+          {preview ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          {preview ? "Hide live preview" : "Show live preview"}
+        </button>
       </div>
+
+      {preview && section && (
+        <section aria-label="Live preview" className="rounded-2xl border border-border overflow-hidden shadow-card">
+          <div className="flex items-center justify-between gap-3 border-b border-border bg-muted/40 px-4 py-2">
+            <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+              Live preview — unsaved edits included
+            </span>
+            <span className="text-xs text-muted-foreground">
+              {section.is_active ? "Visible on home page" : "Hidden from home page"} ·{" "}
+              {PLACEMENTS.find((p) => p.value === section.placement)?.label}
+            </span>
+          </div>
+          <InnovationSectionView
+            section={section}
+            milestones={milestones.filter((m) => m.is_published)}
+            interactive={false}
+          />
+        </section>
+      )}
+
+
 
       {section && (
         <section className="rounded-2xl border border-border bg-card p-6 space-y-4">
