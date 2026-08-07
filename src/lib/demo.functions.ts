@@ -12,6 +12,8 @@ const DemoRequest = z.object({
   moduleTitle: z.string().trim().max(160).optional().default("Full GPortal Suite"),
   preferred: z.string().trim().max(120).optional().default(""),
   message: z.string().trim().max(4000).optional().default(""),
+  source: z.string().trim().max(60).optional().default("demo-page"),
+  ctaType: z.string().trim().max(30).optional().default("demo"),
 });
 
 
@@ -59,6 +61,8 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
       module_title: data.moduleTitle || "Full GPortal Suite",
       preferred_slot: data.preferred || null,
       message: data.message || null,
+      source: data.source || "demo-page",
+      cta_type: data.ctaType || "demo",
     });
     if (leadError) console.error("[demo] lead insert failed", leadError.message);
 

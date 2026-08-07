@@ -44,6 +44,7 @@ const moduleOptions = [{ slug: "full-suite", title: "Full GPortal Suite" }, ...G
 const empty = { name: "", email: "", phone: "", organisation: "", role: roles[0], size: sizes[0], moduleSlug: "full-suite", preferred: "", message: "" };
 
 function DemoPage() {
+  const { source, cta } = Route.useSearch();
   const [form, setForm] = useState(empty);
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -70,6 +71,8 @@ function DemoPage() {
           moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
           preferred: form.preferred.trim(),
           message: form.message.trim(),
+          source: source ?? "demo-page",
+          ctaType: cta ?? "demo",
         },
       });
       setEmailed(Boolean(res?.delivery?.confirmationEmail));
