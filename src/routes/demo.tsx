@@ -14,7 +14,12 @@ const DESC =
   "Book a guided demonstration of GPortal Suite, Africa's AI-powered School Digital Operating System, configured around your institution's own classes, grading policy and reporting needs.";
 
 export const Route = createFileRoute("/demo")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    source: typeof search["source"] === "string" ? (search["source"] as string).slice(0, 60) : undefined,
+    cta: typeof search["cta"] === "string" ? (search["cta"] as string).slice(0, 30) : undefined,
+  }),
   head: () => ({
+
     meta: [
       { title: TITLE },
       { name: "description", content: DESC },
