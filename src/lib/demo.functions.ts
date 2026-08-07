@@ -129,7 +129,7 @@ export const submitDemoRequest = createServerFn({ method: "POST" })
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            source: "geekie-website",
+            site: "geekie-website",
             type: "demo_request",
             submittedAt: new Date().toISOString(),
             ...data,
