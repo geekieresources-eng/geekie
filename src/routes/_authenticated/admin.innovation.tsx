@@ -54,6 +54,8 @@ function AdminInnovation() {
   const [events, setEvents] = useState<EventRow[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [preview, setPreview] = useState(true);
+
 
   const load = async () => {
     const [{ data: s }, { data: m }, { data: e }] = await Promise.all([
