@@ -78,8 +78,17 @@ function CtaLink({
   }
 
   if (isInternal) {
+    const [pathname] = href.split("?");
+    const attributed = pathname === "/demo" || pathname === "/contact" || pathname === "/consultancy";
     return (
-      <Link to={href as never} onClick={onClick} className={className}>
+      <Link
+        to={pathname as never}
+        {...(attributed
+          ? { search: { source: INNOVATION_SECTION_KEY, cta: ctaType } as never }
+          : {})}
+        onClick={onClick}
+        className={className}
+      >
         {label} <ArrowRight className="h-4 w-4" />
       </Link>
     );
