@@ -148,12 +148,73 @@ export type Database = {
         }
         Relationships: []
       }
+      chat_feedback: {
+        Row: {
+          answer: string | null
+          conversation_id: string | null
+          correction: string | null
+          created_at: string
+          id: string
+          knowledge_topics: string[]
+          message_id: string | null
+          question: string | null
+          rating: number
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          answer?: string | null
+          conversation_id?: string | null
+          correction?: string | null
+          created_at?: string
+          id?: string
+          knowledge_topics?: string[]
+          message_id?: string | null
+          question?: string | null
+          rating: number
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          answer?: string | null
+          conversation_id?: string | null
+          correction?: string | null
+          created_at?: string
+          id?: string
+          knowledge_topics?: string[]
+          message_id?: string | null
+          question?: string | null
+          rating?: number
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "chat_feedback_conversation_id_fkey"
+            columns: ["conversation_id"]
+            isOneToOne: false
+            referencedRelation: "chat_conversations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "chat_feedback_message_id_fkey"
+            columns: ["message_id"]
+            isOneToOne: false
+            referencedRelation: "chat_messages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       chat_messages: {
         Row: {
           content: string
           conversation_id: string
           created_at: string
           id: string
+          knowledge_topics: string[]
           role: string
           user_id: string
         }
@@ -162,6 +223,7 @@ export type Database = {
           conversation_id: string
           created_at?: string
           id?: string
+          knowledge_topics?: string[]
           role: string
           user_id: string
         }
@@ -170,6 +232,7 @@ export type Database = {
           conversation_id?: string
           created_at?: string
           id?: string
+          knowledge_topics?: string[]
           role?: string
           user_id?: string
         }
