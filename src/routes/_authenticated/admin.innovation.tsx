@@ -81,18 +81,56 @@ function AdminInnovation() {
   const saveSection = async () => {
     if (!section) return;
     setSaving(true);
-    const { id, ...rest } = section;
-    const { error } = await supabase.from("innovation_section").update(rest).eq("id", id);
+    // Only send editable columns — never created_at/updated_at that came back from select("*").
+    const payload = {
+      eyebrow: section.eyebrow,
+      heading: section.heading,
+      heading_highlight: section.heading_highlight,
+      body: section.body,
+      background_image_url: section.background_image_url,
+      cta_primary_label: section.cta_primary_label,
+      cta_primary_href: section.cta_primary_href,
+      cta_secondary_label: section.cta_secondary_label,
+      cta_secondary_href: section.cta_secondary_href,
+      placement: section.placement,
+      is_active: section.is_active,
+    };
+    const { data, error } = await supabase
+      .from("innovation_section")
+      .update(payload)
+      .eq("id", section.id)
+      .select("*");
     setSaving(false);
-    if (error) toast.error(error.message);
-    else toast.success("Section updated");
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    if (!data || data.length === 0) {
+      toast.error("Nothing was saved — your account no longer has permission to edit this section. Sign out and back in, then try again.");
+      return;
+    }
+    setSection(data[0] as SectionRow);
+    toast.success("Section updated — the home page now shows these changes");
   };
 
   const saveMilestone = async (ms: Milestone) => {
-    const { id, ...rest } = ms;
-    const { error } = await supabase.from("innovation_milestones").update(rest).eq("id", id);
-    if (error) toast.error(error.message);
-    else toast.success("Milestone saved");
+    const payload = {
+      year: ms.year,
+      title: ms.title,
+      detail: ms.detail,
+      module_slug: ms.module_slug,
+      sort_order: ms.sort_order,
+      is_published: ms.is_published,
+    };
+    const { data, error } = await supabase
+      .from("innovation_milestones")
+      .update(payload)
+      .eq("id", ms.id)
+      .select("*");
+    if (error) return toast.error(error.message);
+    if (!data || data.length === 0) return toast.error("Nothing was saved — permission denied for this milestone.");
+    setMilestones((prev) => prev.map((m) => (m.id === ms.id ? (data[0] as Milestone) : m)));
+    toast.success("Milestone saved");
   };
 
   const addMilestone = async () => {
