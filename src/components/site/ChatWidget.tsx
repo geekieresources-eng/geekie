@@ -311,6 +311,15 @@ export function ChatWidget() {
                           {m.content}
                         </ReactMarkdown>
                       </div>
+                      {m !== GREETING && (
+                        <AnswerFeedback
+                          messageId={m.id ?? null}
+                          conversationId={conversationId}
+                          question={findQuestion(messages, i)}
+                          answer={m.content}
+                          topics={m.topics ?? []}
+                        />
+                      )}
                     </div>
                   ) : (
                     <div
