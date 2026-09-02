@@ -220,6 +220,7 @@ export const Route = createFileRoute("/api/chat")({
 
           // Persist for signed-in users
           let conversationId: string | null = body.conversation_id ?? null;
+          let messageId: string | null = null;
           if (userId) {
             try {
               if (!conversationId) {
@@ -234,20 +235,24 @@ export const Route = createFileRoute("/api/chat")({
               }
               if (conversationId) {
                 const lastUser = messages[messages.length - 1];
-                await admin.from("chat_messages").insert([
-                  {
-                    conversation_id: conversationId,
-                    user_id: userId,
-                    role: lastUser.role,
-                    content: lastUser.content,
-                  },
-                  {
+                await admin.from("chat_messages").insert({
+                  conversation_id: conversationId,
+                  user_id: userId,
+                  role: lastUser.role,
+                  content: lastUser.content,
+                });
+                const { data: assistantRow } = await admin
+                  .from("chat_messages")
+                  .insert({
                     conversation_id: conversationId,
                     user_id: userId,
                     role: "assistant",
                     content,
-                  },
-                ]);
+                    knowledge_topics: knowledgeTopics,
+                  })
+                  .select("id")
+                  .single();
+                messageId = assistantRow?.id ?? null;
                 await admin
                   .from("chat_conversations")
                   .update({ updated_at: new Date().toISOString() })
@@ -259,7 +264,12 @@ export const Route = createFileRoute("/api/chat")({
           }
 
           return new Response(
-            JSON.stringify({ content, conversation_id: conversationId }),
+            JSON.stringify({
+              content,
+              conversation_id: conversationId,
+              message_id: messageId,
+              knowledge_topics: knowledgeTopics,
+            }),
             { headers: { "Content-Type": "application/json" } },
           );
         } catch (err) {
