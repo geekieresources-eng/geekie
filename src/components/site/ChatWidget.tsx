@@ -6,7 +6,14 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/geekie-logo.png.asset.json";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = {
+  role: "user" | "assistant";
+  content: string;
+  /** DB id of the persisted assistant message (signed-in users only). */
+  id?: string | null;
+  /** Knowledge-base topics that grounded this answer. */
+  topics?: string[];
+};
 type Conversation = { id: string; title: string; updated_at: string };
 
 const STORAGE_KEY = "geekie-chat-history-v2";
@@ -100,10 +107,17 @@ export function ChatWidget() {
   const openConversation = async (id: string) => {
     const { data } = await supabase
       .from("chat_messages")
-      .select("role, content")
+      .select("id, role, content, knowledge_topics")
       .eq("conversation_id", id)
       .order("created_at", { ascending: true });
-    const loaded = ((data as Msg[]) ?? []).filter((m) => m.role === "user" || m.role === "assistant");
+    const loaded = ((data as Array<{ id: string; role: string; content: string; knowledge_topics: string[] | null }>) ?? [])
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map<Msg>((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+        id: m.id,
+        topics: m.knowledge_topics ?? [],
+      }));
     setMessages(loaded.length ? loaded : [GREETING]);
     setConversationId(id);
     try {

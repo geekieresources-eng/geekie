@@ -44,6 +44,7 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
+import { Route as ApiPublicChatFeedbackRouteImport } from './routes/api/public/chat-feedback'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin.testimonials'
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminPublicationsRouteImport } from './routes/_authenticated/admin.publications'
@@ -231,6 +232,11 @@ const AuthenticatedAdminIndexRoute = AuthenticatedAdminIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const ApiPublicChatFeedbackRoute = ApiPublicChatFeedbackRouteImport.update({
+  id: '/api/public/chat-feedback',
+  path: '/api/public/chat-feedback',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAdminTestimonialsRoute =
   AuthenticatedAdminTestimonialsRouteImport.update({
     id: '/testimonials',
@@ -340,6 +346,7 @@ export interface FileRoutesByFullPath {
   '/admin/publications': typeof AuthenticatedAdminPublicationsRoute
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesByTo {
@@ -386,6 +393,7 @@ export interface FileRoutesByTo {
   '/admin/publications': typeof AuthenticatedAdminPublicationsRoute
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRoutesById {
@@ -435,6 +443,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/publications': typeof AuthenticatedAdminPublicationsRoute
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
+  '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
 export interface FileRouteTypes {
@@ -484,6 +493,7 @@ export interface FileRouteTypes {
     | '/admin/publications'
     | '/admin/registrations'
     | '/admin/testimonials'
+    | '/api/public/chat-feedback'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -530,6 +540,7 @@ export interface FileRouteTypes {
     | '/admin/publications'
     | '/admin/registrations'
     | '/admin/testimonials'
+    | '/api/public/chat-feedback'
     | '/admin'
   id:
     | '__root__'
@@ -578,6 +589,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/publications'
     | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/testimonials'
+    | '/api/public/chat-feedback'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
 }
@@ -615,6 +627,7 @@ export interface RootRouteChildren {
   GportalModuleRoute: typeof GportalModuleRoute
   BlogIndexRoute: typeof BlogIndexRoute
   GportalIndexRoute: typeof GportalIndexRoute
+  ApiPublicChatFeedbackRoute: typeof ApiPublicChatFeedbackRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -864,6 +877,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminIndexRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/api/public/chat-feedback': {
+      id: '/api/public/chat-feedback'
+      path: '/api/public/chat-feedback'
+      fullPath: '/api/public/chat-feedback'
+      preLoaderRoute: typeof ApiPublicChatFeedbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/admin/testimonials': {
       id: '/_authenticated/admin/testimonials'
       path: '/testimonials'
@@ -1022,6 +1042,7 @@ const rootRouteChildren: RootRouteChildren = {
   GportalModuleRoute: GportalModuleRoute,
   BlogIndexRoute: BlogIndexRoute,
   GportalIndexRoute: GportalIndexRoute,
+  ApiPublicChatFeedbackRoute: ApiPublicChatFeedbackRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
