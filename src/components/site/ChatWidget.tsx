@@ -166,7 +166,10 @@ export function ChatWidget() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          messages: next.filter((m) => !(m.role === "assistant" && m === GREETING)),
+          // Send only what the model needs — id/topics are UI metadata.
+          messages: next
+            .filter((m) => !(m.role === "assistant" && m === GREETING))
+            .map((m) => ({ role: m.role, content: m.content })),
           conversation_id: conversationId,
         }),
       });
@@ -180,7 +183,15 @@ export function ChatWidget() {
           /* ignore */
         }
       }
-      setMessages((m) => [...m, { role: "assistant", content: data.content }]);
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: data.content,
+          id: data.message_id ?? null,
+          topics: Array.isArray(data.knowledge_topics) ? data.knowledge_topics : [],
+        },
+      ]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
