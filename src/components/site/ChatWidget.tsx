@@ -6,7 +6,14 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import { supabase } from "@/integrations/supabase/client";
 import logo from "@/assets/geekie-logo.png.asset.json";
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Msg = {
+  role: "user" | "assistant";
+  content: string;
+  /** DB id of the persisted assistant message (signed-in users only). */
+  id?: string | null;
+  /** Knowledge-base topics that grounded this answer. */
+  topics?: string[];
+};
 type Conversation = { id: string; title: string; updated_at: string };
 
 const STORAGE_KEY = "geekie-chat-history-v2";
@@ -100,10 +107,17 @@ export function ChatWidget() {
   const openConversation = async (id: string) => {
     const { data } = await supabase
       .from("chat_messages")
-      .select("role, content")
+      .select("id, role, content, knowledge_topics")
       .eq("conversation_id", id)
       .order("created_at", { ascending: true });
-    const loaded = ((data as Msg[]) ?? []).filter((m) => m.role === "user" || m.role === "assistant");
+    const loaded = ((data as Array<{ id: string; role: string; content: string; knowledge_topics: string[] | null }>) ?? [])
+      .filter((m) => m.role === "user" || m.role === "assistant")
+      .map<Msg>((m) => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+        id: m.id,
+        topics: m.knowledge_topics ?? [],
+      }));
     setMessages(loaded.length ? loaded : [GREETING]);
     setConversationId(id);
     try {
@@ -152,7 +166,10 @@ export function ChatWidget() {
           ...(token ? { Authorization: `Bearer ${token}` } : {}),
         },
         body: JSON.stringify({
-          messages: next.filter((m) => !(m.role === "assistant" && m === GREETING)),
+          // Send only what the model needs — id/topics are UI metadata.
+          messages: next
+            .filter((m) => !(m.role === "assistant" && m === GREETING))
+            .map((m) => ({ role: m.role, content: m.content })),
           conversation_id: conversationId,
         }),
       });
@@ -166,7 +183,15 @@ export function ChatWidget() {
           /* ignore */
         }
       }
-      setMessages((m) => [...m, { role: "assistant", content: data.content }]);
+      setMessages((m) => [
+        ...m,
+        {
+          role: "assistant",
+          content: data.content,
+          id: data.message_id ?? null,
+          topics: Array.isArray(data.knowledge_topics) ? data.knowledge_topics : [],
+        },
+      ]);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong");
     } finally {
@@ -286,6 +311,15 @@ export function ChatWidget() {
                           {m.content}
                         </ReactMarkdown>
                       </div>
+                      {m !== GREETING && (
+                        <AnswerFeedback
+                          messageId={m.id ?? null}
+                          conversationId={conversationId}
+                          question={findQuestion(messages, i)}
+                          answer={m.content}
+                          topics={m.topics ?? []}
+                        />
+                      )}
                     </div>
                   ) : (
                     <div
