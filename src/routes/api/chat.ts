@@ -137,6 +137,7 @@ export const Route = createFileRoute("/api/chat")({
 
           // Grounding knowledge — retrieve the most relevant entries for this question
           let knowledge = "";
+          let knowledgeTopics: string[] = [];
           try {
             const { data } = await admin
               .from("chatbot_knowledge")
@@ -161,6 +162,10 @@ export const Route = createFileRoute("/api/chat")({
               });
               const top = scored.sort((a, b) => b.score - a.score).slice(0, 14);
               knowledge = top.map((k) => `### ${k.topic}\n${k.content}`).join("\n\n");
+              // Only attribute entries that actually matched the question — a zero score
+              // means the entry was padding, not a source, and would pollute impact stats.
+              const matched = top.filter((k) => k.score > 0);
+              knowledgeTopics = (matched.length ? matched : top.slice(0, 3)).slice(0, 8).map((k) => String(k.topic));
             }
           } catch {
             /* ignore */
