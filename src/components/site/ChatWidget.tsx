@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { MessageCircle, X, Send, Loader2, Sparkles, History, Plus, Trash2 } from "lucide-react";
+import {
+  MessageCircle, X, Send, Loader2, Sparkles, History, Plus, Trash2,
+  ThumbsUp, ThumbsDown, BookOpen, Check,
+} from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
@@ -43,6 +46,190 @@ const sanitizeSchema = {
     href: ["http", "https", "mailto", "tel", "/"],
   },
 };
+
+/** The user question that produced the answer at index `i`. */
+function findQuestion(all: Msg[], i: number): string {
+  for (let k = i - 1; k >= 0; k--) {
+    const m = all[k];
+    if (m && m.role === "user") return m.content;
+  }
+  return "";
+}
+
+function AnswerFeedback({
+  messageId,
+  conversationId,
+  question,
+  answer,
+  topics,
+}: {
+  messageId: string | null;
+  conversationId: string | null;
+  question: string;
+  answer: string;
+  topics: string[];
+}) {
+  const [rating, setRating] = useState<1 | -1 | null>(null);
+  const [showCorrection, setShowCorrection] = useState(false);
+  const [correction, setCorrection] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [done, setDone] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [showTopics, setShowTopics] = useState(false);
+
+  const submit = async (value: 1 | -1, withCorrection?: string) => {
+    setSubmitting(true);
+    setFailed(false);
+    try {
+      const { data: session } = await supabase.auth.getSession();
+      const token = session.session?.access_token;
+      const res = await fetch("/api/public/chat-feedback", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          message_id: messageId,
+          conversation_id: conversationId,
+          rating: value,
+          correction: withCorrection ?? null,
+          question,
+          answer,
+          knowledge_topics: topics,
+        }),
+      });
+      if (!res.ok) throw new Error("failed");
+      setRating(value);
+      if (withCorrection) {
+        setDone(true);
+        setShowCorrection(false);
+      }
+    } catch {
+      setFailed(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const onRate = (value: 1 | -1) => {
+    if (submitting || done) return;
+    void submit(value);
+    if (value === -1) setShowCorrection(true);
+  };
+
+  return (
+    <div className="mt-2.5 border-t border-border/70 pt-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[10px] uppercase tracking-wide text-muted-foreground mr-0.5">
+          {done ? "Thank you" : rating ? "Thanks for the feedback" : "Was this helpful?"}
+        </span>
+        <button
+          type="button"
+          onClick={() => onRate(1)}
+          disabled={submitting || done}
+          aria-label="This answer was helpful"
+          aria-pressed={rating === 1}
+          className={`rounded-md p-1 transition-colors disabled:opacity-60 ${
+            rating === 1
+              ? "bg-[color:var(--sky-bright)]/15 text-[color:var(--deep)]"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          <ThumbsUp className="h-3.5 w-3.5" />
+        </button>
+        <button
+          type="button"
+          onClick={() => onRate(-1)}
+          disabled={submitting || done}
+          aria-label="This answer was not helpful"
+          aria-pressed={rating === -1}
+          className={`rounded-md p-1 transition-colors disabled:opacity-60 ${
+            rating === -1
+              ? "bg-[color:var(--ember)]/15 text-[color:var(--ember)]"
+              : "text-muted-foreground hover:bg-muted hover:text-foreground"
+          }`}
+        >
+          <ThumbsDown className="h-3.5 w-3.5" />
+        </button>
+
+        {rating === 1 && !showCorrection && !done && (
+          <button
+            type="button"
+            onClick={() => setShowCorrection(true)}
+            className="text-[10px] font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
+          >
+            Suggest a correction
+          </button>
+        )}
+
+        {topics.length > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowTopics((v) => !v)}
+            aria-expanded={showTopics}
+            className="ml-auto inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+          >
+            <BookOpen className="h-3 w-3" />
+            {topics.length} source{topics.length === 1 ? "" : "s"}
+          </button>
+        )}
+      </div>
+
+      {showTopics && topics.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-1">
+          {topics.map((t) => (
+            <li
+              key={t}
+              className="rounded-full border border-border bg-muted/50 px-2 py-0.5 text-[10px] text-muted-foreground"
+            >
+              {t}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {showCorrection && !done && (
+        <div className="mt-2 space-y-1.5">
+          <label className="sr-only" htmlFor={`correction-${messageId ?? question.slice(0, 8)}`}>
+            Suggest a correction
+          </label>
+          <textarea
+            id={`correction-${messageId ?? question.slice(0, 8)}`}
+            value={correction}
+            onChange={(e) => setCorrection(e.target.value)}
+            rows={3}
+            maxLength={2000}
+            placeholder="What should Geekie AI have said instead?"
+            className="w-full resize-none rounded-lg border border-input bg-background px-2.5 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-[color:var(--sky-bright)]"
+          />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={submitting || !correction.trim()}
+              onClick={() => void submit(rating ?? -1, correction.trim())}
+              className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold text-white disabled:opacity-50"
+              style={{ background: "var(--deep)" }}
+            >
+              {submitting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Check className="h-3 w-3" />}
+              Send correction
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowCorrection(false)}
+              className="rounded-lg px-2.5 py-1.5 text-[11px] text-muted-foreground hover:bg-muted"
+            >
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+
+      {failed && <p className="mt-1.5 text-[10px] text-destructive">Could not send feedback. Please try again.</p>}
+    </div>
+  );
+}
+
 
 export function ChatWidget() {
   const [open, setOpen] = useState(false);
