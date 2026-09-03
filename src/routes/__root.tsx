@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { setupPwa } from "../pwa-setup";
+import { InstallPrompt } from "@/components/site/InstallPrompt";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import ogImage from "@/assets/og-image.jpg";
 
@@ -164,9 +166,15 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    setupPwa();
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <InstallPrompt />
     </QueryClientProvider>
   );
 }
