@@ -102,6 +102,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Geekie I-Solutions Limited" },
       { name: "keywords", content: "Geekie I-Solutions, Christian Akpan, AI Nigeria, software engineering, data science, cybersecurity, EdTech, tech training, digital transformation, Abakaliki" },
       { name: "theme-color", content: "#1a2a6c" },
+      { name: "mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-capable", content: "yes" },
+      { name: "apple-mobile-web-app-status-bar-style", content: "black-translucent" },
+      { name: "apple-mobile-web-app-title", content: "Geekie" },
+      { name: "application-name", content: "Geekie I-Solutions" },
       { property: "og:site_name", content: "Geekie I-Solutions Limited" },
       { property: "og:type", content: "website" },
       { property: "og:title", content: "Geekie I-Solutions — Empowering Minds, Driving Innovations" },
@@ -123,7 +128,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     links: [
 
       { rel: "stylesheet", href: appCss },
-      { rel: "apple-touch-icon", href: logo.url },
+      { rel: "icon", type: "image/png", href: "/favicon.png" },
+      { rel: "apple-touch-icon", sizes: "180x180", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
       { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" },
