@@ -54,6 +54,7 @@ import { Route as AuthenticatedAdminLeadsRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminJobsRouteImport } from './routes/_authenticated/admin.jobs'
 import { Route as AuthenticatedAdminInnovationRouteImport } from './routes/_authenticated/admin.innovation'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
+import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminApplicationsRouteImport } from './routes/_authenticated/admin.applications'
 
@@ -289,6 +290,12 @@ const AuthenticatedAdminGalleryRoute =
     path: '/gallery',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
+const AuthenticatedAdminFeedbackRoute =
+  AuthenticatedAdminFeedbackRouteImport.update({
+    id: '/feedback',
+    path: '/feedback',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
 const AuthenticatedAdminBlogRoute = AuthenticatedAdminBlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -337,6 +344,7 @@ export interface FileRoutesByFullPath {
   '/gportal/': typeof GportalIndexRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -384,6 +392,7 @@ export interface FileRoutesByTo {
   '/gportal': typeof GportalIndexRoute
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -434,6 +443,7 @@ export interface FileRoutesById {
   '/gportal/': typeof GportalIndexRoute
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/_authenticated/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -484,6 +494,7 @@ export interface FileRouteTypes {
     | '/gportal/'
     | '/admin/applications'
     | '/admin/blog'
+    | '/admin/feedback'
     | '/admin/gallery'
     | '/admin/innovation'
     | '/admin/jobs'
@@ -531,6 +542,7 @@ export interface FileRouteTypes {
     | '/gportal'
     | '/admin/applications'
     | '/admin/blog'
+    | '/admin/feedback'
     | '/admin/gallery'
     | '/admin/innovation'
     | '/admin/jobs'
@@ -580,6 +592,7 @@ export interface FileRouteTypes {
     | '/gportal/'
     | '/_authenticated/admin/applications'
     | '/_authenticated/admin/blog'
+    | '/_authenticated/admin/feedback'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/innovation'
     | '/_authenticated/admin/jobs'
@@ -947,6 +960,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminGalleryRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/feedback': {
+      id: '/_authenticated/admin/feedback'
+      path: '/feedback'
+      fullPath: '/admin/feedback'
+      preLoaderRoute: typeof AuthenticatedAdminFeedbackRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/blog': {
       id: '/_authenticated/admin/blog'
       path: '/blog'
@@ -967,6 +987,7 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminApplicationsRoute: typeof AuthenticatedAdminApplicationsRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
+  AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
   AuthenticatedAdminInnovationRoute: typeof AuthenticatedAdminInnovationRoute
   AuthenticatedAdminJobsRoute: typeof AuthenticatedAdminJobsRoute
@@ -982,6 +1003,7 @@ interface AuthenticatedAdminRouteChildren {
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminApplicationsRoute: AuthenticatedAdminApplicationsRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
+  AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
   AuthenticatedAdminInnovationRoute: AuthenticatedAdminInnovationRoute,
   AuthenticatedAdminJobsRoute: AuthenticatedAdminJobsRoute,
