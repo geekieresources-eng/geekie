@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
+import { RealtimeNotifications } from "@/components/admin/RealtimeNotifications";
 import {
   Area,
   AreaChart,
