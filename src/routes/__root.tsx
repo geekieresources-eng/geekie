@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { setupPwa } from "../pwa-setup";
 import { InstallPrompt } from "@/components/site/InstallPrompt";
+import { OfflineBanner } from "@/components/site/OfflineBanner";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import ogImage from "@/assets/og-image.jpg";
 
@@ -175,6 +176,7 @@ function RootComponent() {
     <QueryClientProvider client={queryClient}>
       <Outlet />
       <InstallPrompt />
+      <OfflineBanner />
     </QueryClientProvider>
   );
 }
