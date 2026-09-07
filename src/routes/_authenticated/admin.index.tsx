@@ -315,6 +315,10 @@ function AdminDashboard() {
         </div>
       </div>
 
+      <RealtimeNotifications />
+
+
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card icon={CalendarCheck} label="Demo leads" value={leads.length} sub={`${inRange(leads).length} in last ${days} days`} />
         <Card icon={TrendingUp} label="Lead conversion" value={`${conversion}%`} sub={`${wonLeads} won · ${openLeads} open`} />
