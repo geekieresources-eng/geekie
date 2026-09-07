@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
+import { RealtimeNotifications } from "@/components/admin/RealtimeNotifications";
 import {
   Area,
   AreaChart,
@@ -314,6 +315,10 @@ function AdminDashboard() {
           ))}
         </div>
       </div>
+
+      <RealtimeNotifications />
+
+
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card icon={CalendarCheck} label="Demo leads" value={leads.length} sub={`${inRange(leads).length} in last ${days} days`} />

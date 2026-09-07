@@ -6,7 +6,7 @@ import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
   Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon, Sparkles,
-  Library, BarChart3, Globe2,
+  Library, BarChart3, Globe2, Bot,
 } from "lucide-react";
 
 
@@ -40,6 +40,7 @@ const nav = [
   { to: "/admin/publications", label: "Publications", icon: Library },
   { to: "/admin/innovation", label: "Global Innovation Section", icon: Globe2 },
   { to: "/admin/leads", label: "Demo Lead Analytics", icon: BarChart3 },
+  { to: "/admin/feedback", label: "AI Feedback & Knowledge", icon: Bot },
 ];
 
 function AdminLayout() {
