@@ -63,6 +63,8 @@ export default defineConfig({
                 cacheName: "geekie-pages",
                 networkTimeoutSeconds: 4,
                 expiration: { maxEntries: 40, maxAgeSeconds: 60 * 60 * 24 },
+                // When the network fails and nothing is cached, show the branded offline page.
+                precacheFallback: { fallbackURL: "/offline.html" },
               },
             },
             {

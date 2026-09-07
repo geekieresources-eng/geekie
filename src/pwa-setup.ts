@@ -43,6 +43,25 @@ async function unregisterAppWorkers() {
   );
 }
 
+/** Key pages pre-saved so they are readable offline even if never visited. */
+const KEY_PAGES = ["/", "/gportal", "/about", "/blog", "/contact", "/demo", "/schooldos", "/sstf"];
+
+async function warmKeyPages() {
+  if (!("caches" in window) || !navigator.onLine) return;
+  try {
+    const cache = await caches.open("geekie-pages");
+    await Promise.allSettled(
+      KEY_PAGES.map(async (path) => {
+        if (await cache.match(path)) return;
+        const res = await fetch(path, { credentials: "same-origin" });
+        if (res.ok) await cache.put(path, res.clone());
+      }),
+    );
+  } catch {
+    /* warming is best-effort */
+  }
+}
+
 export function setupPwa() {
   if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
 
@@ -52,8 +71,15 @@ export function setupPwa() {
   }
 
   window.addEventListener("load", () => {
-    void navigator.serviceWorker.register(SW_URL, { scope: "/" }).catch(() => {
-      /* offline support is a progressive enhancement — never block the app */
-    });
+    void navigator.serviceWorker
+      .register(SW_URL, { scope: "/" })
+      .then(() => navigator.serviceWorker.ready)
+      .then(() => {
+        // Give the page a moment to settle before warming the offline cache.
+        window.setTimeout(() => void warmKeyPages(), 3000);
+      })
+      .catch(() => {
+        /* offline support is a progressive enhancement — never block the app */
+      });
   });
 }
