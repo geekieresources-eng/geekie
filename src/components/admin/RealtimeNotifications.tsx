@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Bell, BellRing, BarChart3, MessageSquare, GraduationCap, Briefcase,
-  Sparkles, Bot, Mail, Radio, Check, X, Search, ExternalLink, ArrowRight,
+  Sparkles, Bot, Mail, Radio, Check, X, Search, ArrowRight,
 } from "lucide-react";
 
 type Kind =
