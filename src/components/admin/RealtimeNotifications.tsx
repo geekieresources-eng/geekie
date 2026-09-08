@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Bell, BellRing, BarChart3, MessageSquare, GraduationCap, Briefcase,
-  Sparkles, Bot, Mail, Radio, Check, X,
+  Sparkles, Bot, Mail, Radio, Check, X, Search, ArrowRight,
 } from "lucide-react";
 
 type Kind =
@@ -25,6 +25,9 @@ type Notification = {
   ctaType?: string | null;
   at: string;
   to: string;
+  unread: boolean;
+  fields: Array<[string, string]>;
+  body?: string | null;
 };
 
 const META: Record<Kind, { label: string; icon: typeof Bell; to: string; accent: string }> = {
@@ -37,55 +40,112 @@ const META: Record<Kind, { label: string; icon: typeof Bell; to: string; accent:
   newsletter: { label: "Newsletter signup", icon: Mail, to: "/admin/messages", accent: "var(--sky-bright)" },
 };
 
-const MAX = 60;
+const KINDS = Object.keys(META) as Kind[];
+const MAX = 80;
 
-function rowToNotification(kind: Kind, row: Record<string, unknown>): Notification | null {
+const clean = (v: string | null | undefined) => (v && v.trim() ? v.trim() : null);
+
+function rowToNotification(kind: Kind, row: Record<string, unknown>, unread: boolean): Notification | null {
   const str = (k: string) => (typeof row[k] === "string" ? (row[k] as string) : null);
   const at = str("created_at") ?? new Date().toISOString();
   const id = `${kind}:${str("id") ?? at}`;
   const to = META[kind].to;
+  const base = { id, kind, at, to, unread };
+  const pairs = (...entries: Array<[string, string | null]>): Array<[string, string]> =>
+    entries.filter((e): e is [string, string] => Boolean(clean(e[1])));
 
   switch (kind) {
     case "demo_lead":
       return {
-        id, kind, at, to,
+        ...base,
         title: `${str("full_name") ?? "Someone"} · ${str("organisation") ?? "Unknown organisation"}`,
         detail: `Interested in ${str("module_title") ?? "the GPortal Suite"}`,
         source: str("source"),
         ctaType: str("cta_type"),
+        body: str("message"),
+        fields: pairs(
+          ["Name", str("full_name")],
+          ["Organisation", str("organisation")],
+          ["Email", str("email")],
+          ["Phone", str("phone")],
+          ["Role", str("role")],
+          ["Institution size", str("institution_size")],
+          ["Module of interest", str("module_title")],
+          ["Preferred slot", str("preferred_slot")],
+          ["Status", str("status")],
+        ),
       };
     case "contact_message":
       return {
-        id, kind, at, to,
+        ...base,
         title: `${str("name") ?? "Someone"}${str("organisation") ? ` · ${str("organisation")}` : ""}`,
         detail: str("subject") || (str("message") ?? "").slice(0, 90) || "New enquiry",
+        body: str("message"),
+        fields: pairs(
+          ["Name", str("name")],
+          ["Organisation", str("organisation")],
+          ["Email", str("email")],
+          ["Subject", str("subject")],
+          ["Status", str("status")],
+        ),
       };
     case "course_registration":
       return {
-        id, kind, at, to,
+        ...base,
         title: str("full_name") ?? "New registration",
         detail: `Registered for ${str("course_title") ?? "a course"}`,
+        body: str("motivation"),
+        fields: pairs(
+          ["Name", str("full_name")],
+          ["Course", str("course_title")],
+          ["Email", str("email")],
+          ["Phone", str("phone")],
+          ["City", str("city")],
+          ["Status", str("status")],
+        ),
       };
     case "application":
       return {
-        id, kind, at, to,
+        ...base,
         title: str("full_name") ?? "New applicant",
         detail: `Applied for ${str("job_title") ?? "an open role"}`,
+        body: str("cover_letter"),
+        fields: pairs(
+          ["Name", str("full_name")],
+          ["Role applied for", str("job_title")],
+          ["Email", str("email")],
+          ["Phone", str("phone")],
+          ["Status", str("status")],
+        ),
       };
     case "programme_registration":
       return {
-        id, kind, at, to,
+        ...base,
         title: str("full_name") ?? "New registration",
         detail: `Joined ${str("programme_title") ?? "a featured programme"}`,
+        body: str("notes"),
+        fields: pairs(
+          ["Name", str("full_name")],
+          ["Programme", str("programme_title")],
+          ["Email", str("email")],
+          ["Phone", str("phone")],
+        ),
       };
     case "chat_message":
       return {
-        id, kind, at, to,
+        ...base,
         title: str("role") === "assistant" ? "Geekie AI replied" : "Visitor asked Geekie AI",
         detail: (str("content") ?? "").slice(0, 110),
+        body: str("content"),
+        fields: pairs(["Sent by", str("role") === "assistant" ? "Geekie AI" : "Visitor"]),
       };
     case "newsletter":
-      return { id, kind, at, to, title: str("email") ?? "New subscriber", detail: "Joined the mailing list" };
+      return {
+        ...base,
+        title: str("email") ?? "New subscriber",
+        detail: "Joined the mailing list",
+        fields: pairs(["Email", str("email")]),
+      };
     default:
       return null;
   }
@@ -99,23 +159,23 @@ const relative = (iso: string) => {
   return `${Math.floor(secs / 86400)}d ago`;
 };
 
+const fullDate = (iso: string) =>
+  new Date(iso).toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" });
+
 export function RealtimeNotifications() {
   const [items, setItems] = useState<Notification[]>([]);
-  const [open, setOpen] = useState(false);
-  const [unread, setUnread] = useState(0);
+  const [open, setOpen] = useState(true);
   const [live, setLive] = useState(false);
+  const [kindFilter, setKindFilter] = useState<Kind | "all">("all");
+  const [unreadOnly, setUnreadOnly] = useState(false);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<Notification | null>(null);
   const seeded = useRef(false);
 
-  const push = useCallback((n: Notification | null, announce: boolean) => {
+  const push = useCallback((n: Notification | null) => {
     if (!n) return;
-    setItems((prev) => {
-      if (prev.some((p) => p.id === n.id)) return prev;
-      return [n, ...prev].slice(0, MAX);
-    });
-    if (announce) {
-      setUnread((u) => u + 1);
-      toast(`${META[n.kind].label}: ${n.title}`, { description: n.detail });
-    }
+    setItems((prev) => (prev.some((p) => p.id === n.id) ? prev : [n, ...prev].slice(0, MAX)));
+    toast(`${META[n.kind].label}: ${n.title}`, { description: n.detail });
   }, []);
 
   // Seed with the most recent activity so the panel is useful on first paint.
@@ -124,19 +184,20 @@ export function RealtimeNotifications() {
     seeded.current = true;
 
     void (async () => {
-      const [leads, messages, courses, apps, programmes, chats] = await Promise.all([
-        supabase.from("demo_leads").select("id,full_name,organisation,module_title,source,cta_type,created_at").order("created_at", { ascending: false }).limit(8),
-        supabase.from("contact_messages").select("id,name,organisation,subject,message,created_at").order("created_at", { ascending: false }).limit(8),
-        supabase.from("course_registrations").select("id,full_name,course_title,created_at").order("created_at", { ascending: false }).limit(6),
-        supabase.from("applications").select("id,full_name,job_title,created_at").order("created_at", { ascending: false }).limit(6),
-        supabase.from("programme_registrations").select("id,full_name,programme_title,created_at").order("created_at", { ascending: false }).limit(6),
-        supabase.from("chat_messages").select("id,role,content,created_at").order("created_at", { ascending: false }).limit(6),
+      const [leads, messages, courses, apps, programmes, chats, subs] = await Promise.all([
+        supabase.from("demo_leads").select("id,full_name,organisation,email,phone,role,institution_size,module_title,preferred_slot,message,status,source,cta_type,created_at").order("created_at", { ascending: false }).limit(10),
+        supabase.from("contact_messages").select("id,name,organisation,email,subject,message,status,created_at").order("created_at", { ascending: false }).limit(10),
+        supabase.from("course_registrations").select("id,full_name,course_title,email,phone,city,motivation,status,created_at").order("created_at", { ascending: false }).limit(8),
+        supabase.from("applications").select("id,full_name,job_title,email,phone,cover_letter,status,created_at").order("created_at", { ascending: false }).limit(8),
+        supabase.from("programme_registrations").select("id,full_name,programme_title,email,phone,notes,created_at").order("created_at", { ascending: false }).limit(8),
+        supabase.from("chat_messages").select("id,role,content,created_at").order("created_at", { ascending: false }).limit(8),
+        supabase.from("newsletter_subscribers").select("id,email,created_at").order("created_at", { ascending: false }).limit(6),
       ]);
 
       const seed: Notification[] = [];
       const add = (kind: Kind, rows: unknown) => {
         for (const r of (rows as Array<Record<string, unknown>>) ?? []) {
-          const n = rowToNotification(kind, r);
+          const n = rowToNotification(kind, r, false);
           if (n) seed.push(n);
         }
       };
@@ -146,9 +207,10 @@ export function RealtimeNotifications() {
       add("application", apps.data);
       add("programme_registration", programmes.data);
       add("chat_message", chats.data);
+      add("newsletter", subs.data);
 
       seed.sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
-      setItems(seed.slice(0, MAX));
+      setItems((prev) => [...prev, ...seed.filter((s) => !prev.some((p) => p.id === s.id))].slice(0, MAX));
     })();
   }, []);
 
@@ -166,7 +228,7 @@ export function RealtimeNotifications() {
     const channel = supabase.channel("admin-live-activity");
     for (const [kind, table] of tables) {
       channel.on("postgres_changes", { event: "INSERT", schema: "public", table }, (payload) => {
-        push(rowToNotification(kind, payload.new as Record<string, unknown>), true);
+        push(rowToNotification(kind, payload.new as Record<string, unknown>, true));
       });
     }
     channel.subscribe((status) => setLive(status === "SUBSCRIBED"));
@@ -176,31 +238,66 @@ export function RealtimeNotifications() {
     };
   }, [push]);
 
-  const grouped = useMemo(() => {
+  const unreadByKind = useMemo(() => {
+    const counts: Partial<Record<Kind, number>> = {};
+    for (const i of items) if (i.unread) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
+    return counts;
+  }, [items]);
+
+  const totalByKind = useMemo(() => {
     const counts: Partial<Record<Kind, number>> = {};
     for (const i of items) counts[i.kind] = (counts[i.kind] ?? 0) + 1;
     return counts;
   }, [items]);
 
+  const unreadTotal = items.filter((i) => i.unread).length;
+
+  const visible = useMemo(
+    () =>
+      items.filter((i) => {
+        if (kindFilter !== "all" && i.kind !== kindFilter) return false;
+        if (unreadOnly && !i.unread) return false;
+        if (query.trim()) {
+          const q = query.toLowerCase();
+          const hay = `${i.title} ${i.detail} ${i.body ?? ""} ${i.source ?? ""} ${i.ctaType ?? ""} ${i.fields
+            .map((f) => f[1])
+            .join(" ")}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }),
+    [items, kindFilter, unreadOnly, query],
+  );
+
+  const markRead = (id: string) =>
+    setItems((prev) => prev.map((i) => (i.id === id ? { ...i, unread: false } : i)));
+  const markAllRead = () => setItems((prev) => prev.map((i) => ({ ...i, unread: false })));
+
+  const openDetail = (n: Notification) => {
+    markRead(n.id);
+    setSelected({ ...n, unread: false });
+  };
+
   return (
     <section className="rounded-2xl border border-border bg-card shadow-card" aria-label="Live activity">
       <div className="flex flex-wrap items-center gap-3 border-b border-border px-5 py-4">
         <span className="relative">
-          {unread > 0 ? (
+          {unreadTotal > 0 ? (
             <BellRing className="h-5 w-5 text-[color:var(--ember)]" />
           ) : (
             <Bell className="h-5 w-5 text-muted-foreground" />
           )}
-          {unread > 0 && (
+          {unreadTotal > 0 && (
             <span className="absolute -right-1.5 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-[color:var(--ember)] px-1 text-[10px] font-bold text-white">
-              {unread > 99 ? "99+" : unread}
+              {unreadTotal > 99 ? "99+" : unreadTotal}
             </span>
           )}
         </span>
-        <div className="flex-1">
+        <div className="flex-1 min-w-[12rem]">
           <h2 className="font-display text-lg font-semibold">Live activity</h2>
           <p className="text-xs text-muted-foreground">
-            New demo leads, form submissions and chat messages appear here the moment they happen.
+            New demo leads, form submissions and chat messages appear here the moment they happen — click any item to
+            see the full details.
           </p>
         </div>
         <span
@@ -211,11 +308,8 @@ export function RealtimeNotifications() {
           <Radio className={`h-3 w-3 ${live ? "animate-pulse" : ""}`} />
           {live ? "Live" : "Connecting…"}
         </span>
-        {unread > 0 && (
-          <button
-            onClick={() => setUnread(0)}
-            className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:bg-muted"
-          >
+        {unreadTotal > 0 && (
+          <button onClick={markAllRead} className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:bg-muted">
             <Check className="mr-1 inline h-3.5 w-3.5" /> Mark all read
           </button>
         )}
@@ -228,35 +322,63 @@ export function RealtimeNotifications() {
         </button>
       </div>
 
-      <div className="flex flex-wrap gap-2 px-5 py-3">
-        {(Object.keys(META) as Kind[])
-          .filter((k) => grouped[k])
-          .map((k) => {
-            const Icon = META[k].icon;
-            return (
-              <Link
-                key={k}
-                to={META[k].to}
-                className="inline-flex items-center gap-1.5 rounded-full border border-border px-2.5 py-1 text-xs hover:border-[color:var(--sky-bright)]"
-              >
-                <Icon className="h-3.5 w-3.5" style={{ color: META[k].accent }} />
-                {META[k].label}
-                <span className="font-semibold tabular-nums">{grouped[k]}</span>
-              </Link>
-            );
-          })}
-        {items.length === 0 && (
-          <p className="text-xs text-muted-foreground">No recent activity yet — this panel fills up as visitors engage.</p>
-        )}
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-2 px-5 py-3">
+        <FilterChip
+          active={kindFilter === "all"}
+          onClick={() => setKindFilter("all")}
+          label="Everything"
+          count={items.length}
+          unread={unreadTotal}
+        />
+        {KINDS.filter((k) => totalByKind[k]).map((k) => {
+          const Icon = META[k].icon;
+          return (
+            <FilterChip
+              key={k}
+              active={kindFilter === k}
+              onClick={() => setKindFilter(k)}
+              label={META[k].label}
+              count={totalByKind[k] ?? 0}
+              unread={unreadByKind[k] ?? 0}
+              icon={<Icon className="h-3.5 w-3.5" style={{ color: META[k].accent }} />}
+            />
+          );
+        })}
+        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 text-xs text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={unreadOnly}
+            onChange={(e) => setUnreadOnly(e.target.checked)}
+            className="h-3.5 w-3.5 accent-[color:var(--ember)]"
+          />
+          Unread only
+        </label>
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search activity"
+            aria-label="Search live activity"
+            className="w-48 rounded-lg border border-border bg-background py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[color:var(--sky-bright)]"
+          />
+        </div>
       </div>
 
       {open && (
-        <ul className="max-h-96 divide-y divide-border overflow-y-auto border-t border-border">
-          {items.map((n) => {
+        <ul className="max-h-[26rem] divide-y divide-border overflow-y-auto border-t border-border">
+          {visible.map((n) => {
             const Icon = META[n.kind].icon;
             return (
               <li key={n.id}>
-                <Link to={n.to} className="flex gap-3 px-5 py-3 hover:bg-muted/50">
+                <button
+                  type="button"
+                  onClick={() => openDetail(n)}
+                  className={`flex w-full gap-3 px-5 py-3 text-left hover:bg-muted/50 ${
+                    n.unread ? "bg-[color:var(--ember)]/[0.04]" : ""
+                  }`}
+                >
                   <span
                     className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg"
                     style={{ background: `color-mix(in oklch, ${META[n.kind].accent} 14%, transparent)` }}
@@ -265,6 +387,9 @@ export function RealtimeNotifications() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
+                      {n.unread && (
+                        <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--ember)]" aria-label="Unread" />
+                      )}
                       <span className="text-sm font-medium">{n.title}</span>
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                         {META[n.kind].label}
@@ -293,18 +418,156 @@ export function RealtimeNotifications() {
                       </span>
                     )}
                   </span>
-                </Link>
+                </button>
               </li>
             );
           })}
-          {items.length === 0 && (
+          {visible.length === 0 && (
             <li className="px-5 py-6 text-center text-sm text-muted-foreground">
-              Waiting for the first event…
+              {items.length === 0
+                ? "Waiting for the first event…"
+                : "Nothing matches these filters."}
             </li>
           )}
         </ul>
       )}
+
+      {selected && <DetailDialog item={selected} onClose={() => setSelected(null)} />}
     </section>
+  );
+}
+
+function FilterChip({
+  active,
+  onClick,
+  label,
+  count,
+  unread,
+  icon,
+}: {
+  active: boolean;
+  onClick: () => void;
+  label: string;
+  count: number;
+  unread: number;
+  icon?: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition ${
+        active
+          ? "border-[color:var(--sky-bright)] bg-[color:var(--deep)] text-white"
+          : "border-border hover:border-[color:var(--sky-bright)]"
+      }`}
+    >
+      {icon}
+      {label}
+      <span className="font-semibold tabular-nums">{count}</span>
+      {unread > 0 && (
+        <span className="rounded-full bg-[color:var(--ember)] px-1.5 text-[10px] font-bold text-white">{unread}</span>
+      )}
+    </button>
+  );
+}
+
+function DetailDialog({ item, onClose }: { item: Notification; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
+
+  const Icon = META[item.kind].icon;
+
+  return (
+    <div className="fixed inset-0 z-[80] flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-6" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${META[item.kind].label} details`}
+        onClick={(e) => e.stopPropagation()}
+        className="max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-t-2xl border border-border bg-card p-6 shadow-xl sm:rounded-2xl"
+      >
+        <div className="flex items-start gap-3">
+          <span
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+            style={{ background: `color-mix(in oklch, ${META[item.kind].accent} 14%, transparent)` }}
+          >
+            <Icon className="h-5 w-5" style={{ color: META[item.kind].accent }} />
+          </span>
+          <div className="flex-1">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
+              {META[item.kind].label}
+            </p>
+            <h3 className="font-display text-lg font-semibold">{item.title}</h3>
+            <p className="text-xs text-muted-foreground">{fullDate(item.at)}</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="rounded-lg p-1 hover:bg-muted">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {(item.source || item.ctaType) && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {item.source && (
+              <span className="rounded-full bg-muted px-2.5 py-1 text-xs font-medium">Source: {item.source}</span>
+            )}
+            {item.ctaType && (
+              <span
+                className="rounded-full px-2.5 py-1 text-xs font-semibold"
+                style={{
+                  background: "color-mix(in oklch, var(--ember) 12%, transparent)",
+                  color: "var(--ember)",
+                }}
+              >
+                CTA: {item.ctaType}
+              </span>
+            )}
+          </div>
+        )}
+
+        <dl className="mt-4 grid gap-2 sm:grid-cols-2">
+          {item.fields.map(([k, v]) => (
+            <div key={k} className="rounded-xl border border-border p-3">
+              <dt className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{k}</dt>
+              <dd className="mt-0.5 break-words text-sm">{v}</dd>
+            </div>
+          ))}
+        </dl>
+
+        {item.body && (
+          <div className="mt-4">
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Message</p>
+            <p className="mt-1 whitespace-pre-wrap rounded-xl bg-muted/40 p-3 text-sm">{item.body}</p>
+          </div>
+        )}
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          <Link to={item.to} onClick={onClose} className="btn-primary">
+            Open full record <ArrowRight className="h-4 w-4" />
+          </Link>
+          {item.fields.some(([k]) => k === "Email") && (
+            <a
+              href={`mailto:${item.fields.find(([k]) => k === "Email")?.[1] ?? ""}`}
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm font-semibold hover:bg-muted"
+            >
+              <Mail className="h-4 w-4" /> Reply by email
+            </a>
+          )}
+          <button
+            onClick={onClose}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-border px-4 text-sm text-muted-foreground hover:bg-muted"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
   );
 }
 
