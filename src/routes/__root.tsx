@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { setupPwa } from "../pwa-setup";
+import { setupOfflineQueue } from "@/lib/offline-queue";
 import { InstallPrompt } from "@/components/site/InstallPrompt";
 import { OfflineBanner } from "@/components/site/OfflineBanner";
 import logo from "@/assets/geekie-logo.png.asset.json";
@@ -170,6 +171,7 @@ function RootComponent() {
 
   useEffect(() => {
     setupPwa();
+    setupOfflineQueue();
   }, []);
 
   return (
