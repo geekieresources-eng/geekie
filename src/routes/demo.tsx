@@ -103,7 +103,17 @@ function DemoPage() {
 
       <section className="container-x py-16 grid lg:grid-cols-[1.4fr_1fr] gap-10">
         <div className="rounded-2xl border border-border bg-card p-7 md:p-9 shadow-card">
-          {status === "success" ? (
+          {status === "queued" ? (
+            <div className="py-12 text-center">
+              <CloudOff className="mx-auto h-12 w-12 text-[color:var(--deep)]" />
+              <h2 className="mt-5 font-display text-2xl font-bold">Saved — you're offline</h2>
+              <p className="mt-3 text-muted-foreground max-w-md mx-auto">
+                Your demo request is stored safely on this device and will be sent automatically the moment your
+                connection returns. You can close this page in the meantime.
+              </p>
+              <button className="btn-primary mt-7" onClick={() => setStatus("idle")}>Book another demo</button>
+            </div>
+          ) : status === "success" ? (
             <div className="py-12 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--ember)]" />
               <h2 className="mt-5 font-display text-2xl font-bold">Demo request received</h2>
