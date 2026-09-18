@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { submitDemoRequest } from "@/lib/demo.functions";
 import { COMPANY } from "@/lib/company";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
-import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus } from "lucide-react";
+import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus, CloudOff } from "lucide-react";
+import { submitOrQueue } from "@/lib/offline-queue";
 
 
 const TITLE = "Book a Demo — GPortal Suite | Geekie I-Solutions";
@@ -48,7 +49,7 @@ const empty = { name: "", email: "", phone: "", organisation: "", role: roles[0]
 function DemoPage() {
   const { source, cta } = Route.useSearch();
   const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "queued" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [emailed, setEmailed] = useState(false);
   const submit = useServerFn(submitDemoRequest);
@@ -60,25 +61,28 @@ function DemoPage() {
     e.preventDefault();
     setStatus("loading");
     setErrorMsg(null);
+
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      organisation: form.organisation.trim(),
+      role: form.role,
+      size: form.size,
+      moduleSlug: form.moduleSlug,
+      moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
+      preferred: form.preferred.trim(),
+      message: form.message.trim(),
+      source: source ?? "demo-page",
+      ctaType: cta ?? "demo",
+    };
+
     try {
-      const res = await submit({
-        data: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          organisation: form.organisation.trim(),
-          role: form.role,
-          size: form.size,
-          moduleSlug: form.moduleSlug,
-          moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
-          preferred: form.preferred.trim(),
-          message: form.message.trim(),
-          source: source ?? "demo-page",
-          ctaType: cta ?? "demo",
-        },
+      const outcome = await submitOrQueue("demo", payload, async () => {
+        const res = await submit({ data: payload });
+        setEmailed(Boolean(res?.delivery?.confirmationEmail));
       });
-      setEmailed(Boolean(res?.delivery?.confirmationEmail));
-      setStatus("success");
+      setStatus(outcome === "queued" ? "queued" : "success");
       setForm(empty);
     } catch (err) {
       setStatus("error");
@@ -99,7 +103,17 @@ function DemoPage() {
 
       <section className="container-x py-16 grid lg:grid-cols-[1.4fr_1fr] gap-10">
         <div className="rounded-2xl border border-border bg-card p-7 md:p-9 shadow-card">
-          {status === "success" ? (
+          {status === "queued" ? (
+            <div className="py-12 text-center">
+              <CloudOff className="mx-auto h-12 w-12 text-[color:var(--deep)]" />
+              <h2 className="mt-5 font-display text-2xl font-bold">Saved — you're offline</h2>
+              <p className="mt-3 text-muted-foreground max-w-md mx-auto">
+                Your demo request is stored safely on this device and will be sent automatically the moment your
+                connection returns. You can close this page in the meantime.
+              </p>
+              <button className="btn-primary mt-7" onClick={() => setStatus("idle")}>Book another demo</button>
+            </div>
+          ) : status === "success" ? (
             <div className="py-12 text-center">
               <CheckCircle2 className="mx-auto h-12 w-12 text-[color:var(--ember)]" />
               <h2 className="mt-5 font-display text-2xl font-bold">Demo request received</h2>

@@ -4,8 +4,20 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Bell, BellRing, BarChart3, MessageSquare, GraduationCap, Briefcase,
-  Sparkles, Bot, Mail, Radio, Check, X, Search, ArrowRight,
+  Sparkles, Bot, Mail, Radio, Check, X, Search, ArrowRight, Download, CloudOff,
 } from "lucide-react";
+
+type TriageStatus = "new" | "in_progress" | "resolved";
+
+const TRIAGE: Array<{ value: TriageStatus; label: string; className: string }> = [
+  { value: "new", label: "New", className: "bg-[color:var(--ember)]/12 text-[color:var(--ember)]" },
+  { value: "in_progress", label: "In Progress", className: "bg-amber-500/14 text-amber-700" },
+  { value: "resolved", label: "Resolved", className: "bg-emerald-500/14 text-emerald-700" },
+];
+
+const triageMeta = (s: TriageStatus) => TRIAGE.find((t) => t.value === s) ?? TRIAGE[0]!;
+
+const csvCell = (v: string) => `"${v.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
 
 type Kind =
   | "demo_lead"

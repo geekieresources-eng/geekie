@@ -68,6 +68,18 @@ export default defineConfig({
               },
             },
             {
+              // Offline submissions: replayed by the browser via Background Sync.
+              urlPattern: ({ url }) => url.pathname === "/api/public/offline-sync",
+              handler: "NetworkOnly",
+              method: "POST",
+              options: {
+                backgroundSync: {
+                  name: "geekie-offline-sync",
+                  options: { maxRetentionTime: 60 * 24 },
+                },
+              },
+            },
+            {
               urlPattern: ({ request, sameOrigin }) =>
                 sameOrigin && (request.destination === "image" || request.destination === "font"),
               handler: "CacheFirst",
