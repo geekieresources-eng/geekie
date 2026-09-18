@@ -133,6 +133,12 @@ function ContactPage() {
                 <CheckCircle2 className="h-4 w-4 text-[color:var(--ember)]" /> Thanks — we'll get back to you shortly.
               </span>
             )}
+            {status === "queued" && (
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-[color:var(--deep)]">
+                <CheckCircle2 className="h-4 w-4 text-[color:var(--ember)]" /> You're offline — your message is saved and
+                will be sent automatically once you're back online.
+              </span>
+            )}
             {status === "error" && (
               <span className="text-sm text-destructive">Couldn't send: {errorMsg ?? "please try again."}</span>
             )}

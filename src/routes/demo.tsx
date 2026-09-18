@@ -49,7 +49,7 @@ const empty = { name: "", email: "", phone: "", organisation: "", role: roles[0]
 function DemoPage() {
   const { source, cta } = Route.useSearch();
   const [form, setForm] = useState(empty);
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "queued" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [emailed, setEmailed] = useState(false);
   const submit = useServerFn(submitDemoRequest);
@@ -61,25 +61,28 @@ function DemoPage() {
     e.preventDefault();
     setStatus("loading");
     setErrorMsg(null);
+
+    const payload = {
+      name: form.name.trim(),
+      email: form.email.trim(),
+      phone: form.phone.trim(),
+      organisation: form.organisation.trim(),
+      role: form.role,
+      size: form.size,
+      moduleSlug: form.moduleSlug,
+      moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
+      preferred: form.preferred.trim(),
+      message: form.message.trim(),
+      source: source ?? "demo-page",
+      ctaType: cta ?? "demo",
+    };
+
     try {
-      const res = await submit({
-        data: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-          organisation: form.organisation.trim(),
-          role: form.role,
-          size: form.size,
-          moduleSlug: form.moduleSlug,
-          moduleTitle: moduleOptions.find((m) => m.slug === form.moduleSlug)?.title ?? "Full GPortal Suite",
-          preferred: form.preferred.trim(),
-          message: form.message.trim(),
-          source: source ?? "demo-page",
-          ctaType: cta ?? "demo",
-        },
+      const outcome = await submitOrQueue("demo", payload, async () => {
+        const res = await submit({ data: payload });
+        setEmailed(Boolean(res?.delivery?.confirmationEmail));
       });
-      setEmailed(Boolean(res?.delivery?.confirmationEmail));
-      setStatus("success");
+      setStatus(outcome === "queued" ? "queued" : "success");
       setForm(empty);
     } catch (err) {
       setStatus("error");
