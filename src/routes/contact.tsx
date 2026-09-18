@@ -23,27 +23,39 @@ export const Route = createFileRoute("/contact")({
 
 function ContactPage() {
   const [form, setForm] = useState({ name: "", email: "", organisation: "", subject: "", message: "" });
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "queued" | "error">("idle");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setStatus("loading");
     setErrorMsg(null);
-    const { error } = await supabase.from("contact_messages").insert({
+
+    const payload = {
       name: form.name.trim(),
       email: form.email.trim(),
-      organisation: form.organisation.trim() || null,
-      subject: form.subject.trim() || null,
+      organisation: form.organisation.trim(),
+      subject: form.subject.trim(),
       message: form.message.trim(),
-    });
-    if (error) {
+    };
+
+    try {
+      const outcome = await submitOrQueue("contact", payload, async () => {
+        const { error } = await supabase.from("contact_messages").insert({
+          name: payload.name,
+          email: payload.email,
+          organisation: payload.organisation || null,
+          subject: payload.subject || null,
+          message: payload.message,
+        });
+        if (error) throw new Error(error.message);
+      });
+      setStatus(outcome === "queued" ? "queued" : "success");
+      setForm({ name: "", email: "", organisation: "", subject: "", message: "" });
+    } catch (err) {
       setStatus("error");
-      setErrorMsg(error.message);
-      return;
+      setErrorMsg(err instanceof Error ? err.message : "Please try again.");
     }
-    setStatus("success");
-    setForm({ name: "", email: "", organisation: "", subject: "", message: "" });
   };
 
 

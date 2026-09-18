@@ -6,7 +6,8 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { submitDemoRequest } from "@/lib/demo.functions";
 import { COMPANY } from "@/lib/company";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
-import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus } from "lucide-react";
+import { Loader2, CheckCircle2, Phone, Mail, MapPin, CalendarClock, CalendarPlus, CloudOff } from "lucide-react";
+import { submitOrQueue } from "@/lib/offline-queue";
 
 
 const TITLE = "Book a Demo — GPortal Suite | Geekie I-Solutions";
