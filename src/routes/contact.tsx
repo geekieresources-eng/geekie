@@ -5,6 +5,7 @@ import { Mail, MapPin, Loader2, CheckCircle2 } from "lucide-react";
 import { SOCIAL_LINKS } from "@/lib/social";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { submitOrQueue } from "@/lib/offline-queue";
 
 export const Route = createFileRoute("/contact")({
   head: () => ({
