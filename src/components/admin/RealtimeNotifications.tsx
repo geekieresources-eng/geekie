@@ -182,12 +182,41 @@ export function RealtimeNotifications() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Notification | null>(null);
+  const [triage, setTriage] = useState<Record<string, TriageStatus>>({});
+  const [triageFilter, setTriageFilter] = useState<TriageStatus | "all">("all");
   const seeded = useRef(false);
 
   const push = useCallback((n: Notification | null) => {
     if (!n) return;
     setItems((prev) => (prev.some((p) => p.id === n.id) ? prev : [n, ...prev].slice(0, MAX)));
-    toast(`${META[n.kind].label}: ${n.title}`, { description: n.detail });
+    const offline = (n.source ?? "").startsWith("offline");
+    toast(
+      offline ? `Offline submission delivered: ${n.title}` : `${META[n.kind].label}: ${n.title}`,
+      { description: offline ? `${META[n.kind].label} · ${n.detail}` : n.detail },
+    );
+  }, []);
+
+  // Load saved triage states for the activity feed.
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.from("notification_triage").select("item_key,status");
+      if (!data) return;
+      const map: Record<string, TriageStatus> = {};
+      for (const row of data) map[row.item_key] = row.status as TriageStatus;
+      setTriage(map);
+    })();
+  }, []);
+
+  const setTriageStatus = useCallback(async (n: Notification, status: TriageStatus) => {
+    setTriage((prev) => ({ ...prev, [n.id]: status }));
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("notification_triage")
+      .upsert(
+        { item_key: n.id, kind: n.kind, status, updated_by: auth.user?.id ?? null },
+        { onConflict: "item_key" },
+      );
+    if (error) toast.error("Couldn't save the status", { description: error.message });
   }, []);
 
   // Seed with the most recent activity so the panel is useful on first paint.
@@ -268,6 +297,7 @@ export function RealtimeNotifications() {
     () =>
       items.filter((i) => {
         if (kindFilter !== "all" && i.kind !== kindFilter) return false;
+        if (triageFilter !== "all" && (triage[i.id] ?? "new") !== triageFilter) return false;
         if (unreadOnly && !i.unread) return false;
         if (query.trim()) {
           const q = query.toLowerCase();
@@ -278,8 +308,44 @@ export function RealtimeNotifications() {
         }
         return true;
       }),
-    [items, kindFilter, unreadOnly, query],
+    [items, kindFilter, triageFilter, triage, unreadOnly, query],
   );
+
+  const triageCounts = useMemo(() => {
+    const counts: Record<TriageStatus, number> = { new: 0, in_progress: 0, resolved: 0 };
+    for (const i of items) counts[triage[i.id] ?? "new"] += 1;
+    return counts;
+  }, [items, triage]);
+
+  const exportCsv = useCallback(() => {
+    const fieldKeys = Array.from(new Set(visible.flatMap((i) => i.fields.map(([k]) => k))));
+    const header = [
+      "Received at", "Type", "Triage status", "Read", "Title", "Summary",
+      "Source", "CTA type", ...fieldKeys, "Message",
+    ];
+    const rows = visible.map((i) => {
+      const byKey = Object.fromEntries(i.fields);
+      return [
+        i.at,
+        META[i.kind].label,
+        triageMeta(triage[i.id] ?? "new").label,
+        i.unread ? "Unread" : "Read",
+        i.title,
+        i.detail,
+        i.source ?? "",
+        i.ctaType ?? "",
+        ...fieldKeys.map((k) => byKey[k] ?? ""),
+        i.body ?? "",
+      ].map((v) => csvCell(String(v)));
+    });
+    const csv = [header.map(csvCell).join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `geekie-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [visible, triage]);
 
   const markRead = (id: string) =>
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, unread: false } : i)));
@@ -325,6 +391,13 @@ export function RealtimeNotifications() {
             <Check className="mr-1 inline h-3.5 w-3.5" /> Mark all read
           </button>
         )}
+        <button
+          onClick={exportCsv}
+          disabled={visible.length === 0}
+          className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:bg-muted disabled:opacity-50"
+        >
+          <Download className="mr-1 inline h-3.5 w-3.5" /> Export CSV
+        </button>
         <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
