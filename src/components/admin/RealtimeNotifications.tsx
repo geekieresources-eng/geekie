@@ -392,6 +392,13 @@ export function RealtimeNotifications() {
           </button>
         )}
         <button
+          onClick={exportCsv}
+          disabled={visible.length === 0}
+          className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:bg-muted disabled:opacity-50"
+        >
+          <Download className="mr-1 inline h-3.5 w-3.5" /> Export CSV
+        </button>
+        <button
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           className="rounded-lg border border-border px-2.5 py-1.5 text-xs hover:bg-muted"
