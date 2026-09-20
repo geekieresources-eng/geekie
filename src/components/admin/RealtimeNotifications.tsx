@@ -308,8 +308,44 @@ export function RealtimeNotifications() {
         }
         return true;
       }),
-    [items, kindFilter, unreadOnly, query],
+    [items, kindFilter, triageFilter, triage, unreadOnly, query],
   );
+
+  const triageCounts = useMemo(() => {
+    const counts: Record<TriageStatus, number> = { new: 0, in_progress: 0, resolved: 0 };
+    for (const i of items) counts[triage[i.id] ?? "new"] += 1;
+    return counts;
+  }, [items, triage]);
+
+  const exportCsv = useCallback(() => {
+    const fieldKeys = Array.from(new Set(visible.flatMap((i) => i.fields.map(([k]) => k))));
+    const header = [
+      "Received at", "Type", "Triage status", "Read", "Title", "Summary",
+      "Source", "CTA type", ...fieldKeys, "Message",
+    ];
+    const rows = visible.map((i) => {
+      const byKey = Object.fromEntries(i.fields);
+      return [
+        i.at,
+        META[i.kind].label,
+        triageMeta(triage[i.id] ?? "new").label,
+        i.unread ? "Unread" : "Read",
+        i.title,
+        i.detail,
+        i.source ?? "",
+        i.ctaType ?? "",
+        ...fieldKeys.map((k) => byKey[k] ?? ""),
+        i.body ?? "",
+      ].map((v) => csvCell(String(v)));
+    });
+    const csv = [header.map(csvCell).join(","), ...rows.map((r) => r.join(","))].join("\r\n");
+    const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `geekie-activity-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }, [visible, triage]);
 
   const markRead = (id: string) =>
     setItems((prev) => prev.map((i) => (i.id === id ? { ...i, unread: false } : i)));
