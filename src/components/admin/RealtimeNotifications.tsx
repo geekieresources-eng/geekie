@@ -182,12 +182,41 @@ export function RealtimeNotifications() {
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Notification | null>(null);
+  const [triage, setTriage] = useState<Record<string, TriageStatus>>({});
+  const [triageFilter, setTriageFilter] = useState<TriageStatus | "all">("all");
   const seeded = useRef(false);
 
   const push = useCallback((n: Notification | null) => {
     if (!n) return;
     setItems((prev) => (prev.some((p) => p.id === n.id) ? prev : [n, ...prev].slice(0, MAX)));
-    toast(`${META[n.kind].label}: ${n.title}`, { description: n.detail });
+    const offline = (n.source ?? "").startsWith("offline");
+    toast(
+      offline ? `Offline submission delivered: ${n.title}` : `${META[n.kind].label}: ${n.title}`,
+      { description: offline ? `${META[n.kind].label} · ${n.detail}` : n.detail },
+    );
+  }, []);
+
+  // Load saved triage states for the activity feed.
+  useEffect(() => {
+    void (async () => {
+      const { data } = await supabase.from("notification_triage").select("item_key,status");
+      if (!data) return;
+      const map: Record<string, TriageStatus> = {};
+      for (const row of data) map[row.item_key] = row.status as TriageStatus;
+      setTriage(map);
+    })();
+  }, []);
+
+  const setTriageStatus = useCallback(async (n: Notification, status: TriageStatus) => {
+    setTriage((prev) => ({ ...prev, [n.id]: status }));
+    const { data: auth } = await supabase.auth.getUser();
+    const { error } = await supabase
+      .from("notification_triage")
+      .upsert(
+        { item_key: n.id, kind: n.kind, status, updated_by: auth.user?.id ?? null },
+        { onConflict: "item_key" },
+      );
+    if (error) toast.error("Couldn't save the status", { description: error.message });
   }, []);
 
   // Seed with the most recent activity so the panel is useful on first paint.
