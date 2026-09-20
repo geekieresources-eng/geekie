@@ -297,6 +297,7 @@ export function RealtimeNotifications() {
     () =>
       items.filter((i) => {
         if (kindFilter !== "all" && i.kind !== kindFilter) return false;
+        if (triageFilter !== "all" && (triage[i.id] ?? "new") !== triageFilter) return false;
         if (unreadOnly && !i.unread) return false;
         if (query.trim()) {
           const q = query.toLowerCase();
