@@ -407,6 +407,22 @@ export function RealtimeNotifications() {
         </button>
       </div>
 
+      {/* Triage filters */}
+      <div className="flex flex-wrap items-center gap-2 px-5 pt-3" role="group" aria-label="Filter by workflow status">
+        <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Status</span>
+        <FilterChip active={triageFilter === "all"} onClick={() => setTriageFilter("all")} label="All" count={items.length} unread={0} />
+        {TRIAGE.map((t) => (
+          <FilterChip
+            key={t.value}
+            active={triageFilter === t.value}
+            onClick={() => setTriageFilter(t.value)}
+            label={t.label}
+            count={triageCounts[t.value]}
+            unread={0}
+          />
+        ))}
+      </div>
+
       {/* Filters */}
       <div className="flex flex-wrap items-center gap-2 px-5 py-3">
         <FilterChip
@@ -479,6 +495,14 @@ export function RealtimeNotifications() {
                       <span className="text-[10px] uppercase tracking-wide text-muted-foreground">
                         {META[n.kind].label}
                       </span>
+                      {(n.source ?? "").startsWith("offline") && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+                          <CloudOff className="h-3 w-3" /> Delivered after offline
+                        </span>
+                      )}
+                      <span className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${triageMeta(triage[n.id] ?? "new").className}`}>
+                        {triageMeta(triage[n.id] ?? "new").label}
+                      </span>
                       <span className="ml-auto text-[11px] text-muted-foreground">{relative(n.at)}</span>
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">{n.detail}</span>
@@ -517,7 +541,14 @@ export function RealtimeNotifications() {
         </ul>
       )}
 
-      {selected && <DetailDialog item={selected} onClose={() => setSelected(null)} />}
+      {selected && (
+        <DetailDialog
+          item={selected}
+          status={triage[selected.id] ?? "new"}
+          onStatus={(s) => void setTriageStatus(selected, s)}
+          onClose={() => setSelected(null)}
+        />
+      )}
     </section>
   );
 }
@@ -558,7 +589,17 @@ function FilterChip({
   );
 }
 
-function DetailDialog({ item, onClose }: { item: Notification; onClose: () => void }) {
+function DetailDialog({
+  item,
+  status,
+  onStatus,
+  onClose,
+}: {
+  item: Notification;
+  status: TriageStatus;
+  onStatus: (s: TriageStatus) => void;
+  onClose: () => void;
+}) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
@@ -615,6 +656,23 @@ function DetailDialog({ item, onClose }: { item: Notification; onClose: () => vo
             )}
           </div>
         )}
+
+        <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Workflow status">
+          <span className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Status</span>
+          {TRIAGE.map((t) => (
+            <button
+              key={t.value}
+              type="button"
+              aria-pressed={status === t.value}
+              onClick={() => onStatus(t.value)}
+              className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                status === t.value ? `${t.className} border-transparent` : "border-border hover:bg-muted"
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
         <dl className="mt-4 grid gap-2 sm:grid-cols-2">
           {item.fields.map(([k, v]) => (

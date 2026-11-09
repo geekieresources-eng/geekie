@@ -78,7 +78,7 @@ export const Route = createFileRoute("/blog/$slug")({
     <SiteLayout>
       <div className="container-x py-24 text-center">
         <h1 className="font-display text-2xl font-bold">Couldn't load this article</h1>
-        <p className="mt-2 text-muted-foreground text-sm">{error.message}</p>
+        <p className="mt-2 text-muted-foreground text-sm">{error instanceof Error ? error.message : "Please try again."}</p>
         <Link to="/blog" className="btn-primary mt-6 inline-flex">Back to blog</Link>
       </div>
     </SiteLayout>
