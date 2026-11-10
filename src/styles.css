@@ -231,3 +231,29 @@
   50% { transform: translateY(-10px) }
 }
 @utility animate-float { animation: float-slow 6s ease-in-out infinite; }
+
+/* Branded loading screen animations */
+@keyframes loading-glow-pulse {
+  0%,100% { opacity: 0.5; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.15); }
+}
+@keyframes loading-ring-ping {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+@keyframes loading-logo-breathe {
+  0%,100% { transform: scale(1); }
+  50% { transform: scale(1.04); }
+}
+@keyframes loading-bar-slide {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(340%); }
+}
+.loading-glow { animation: loading-glow-pulse 2.4s ease-in-out infinite; }
+.loading-ring { animation: loading-ring-ping 1.8s cubic-bezier(0, 0, 0.2, 1) infinite; }
+.loading-ring-delay { animation-delay: 0.9s; }
+.loading-logo { animation: loading-logo-breathe 2.4s ease-in-out infinite; }
+.loading-bar { animation: loading-bar-slide 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .loading-glow, .loading-ring, .loading-logo, .loading-bar { animation: none; }
+}
