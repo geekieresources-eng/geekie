@@ -3,14 +3,13 @@ import {
   Outlet,
   Link,
   createRootRouteWithContext,
-  useRouter,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
 import { useEffect, type ReactNode } from "react";
+import { ErrorRecoveryScreen } from "@/components/ErrorRecoveryScreen";
 
 import appCss from "../styles.css?url";
-import { reportLovableError } from "../lib/lovable-error-reporting";
 import { setupPwa } from "../pwa-setup";
 import { setupOfflineQueue } from "@/lib/offline-queue";
 import { InstallPrompt } from "@/components/site/InstallPrompt";
@@ -56,37 +55,6 @@ function NotFoundComponent() {
         </p>
         <div className="mt-6">
           <Link to="/" className="btn-primary">Back to home</Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ErrorComponent({ error: rawError, reset }: { error: unknown; reset: () => void }) {
-  const error = rawError instanceof Error ? rawError : new Error(String(rawError));
-  console.error(error);
-  const router = useRouter();
-  useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
-  }, [error]);
-
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-md text-center">
-        <h1 className="text-xl font-semibold tracking-tight">This page didn't load</h1>
-        <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. Please try again or head back home.
-        </p>
-        <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
-            onClick={() => { router.invalidate(); reset(); }}
-            className="btn-primary"
-          >
-            Try again
-          </button>
-          <a href="/" className="btn-ghost-light" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
-            Go home
-          </a>
         </div>
       </div>
     </div>
@@ -150,7 +118,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
-  errorComponent: ErrorComponent,
+  errorComponent: ErrorRecoveryScreen,
 });
 
 function RootShell({ children }: { children: ReactNode }) {

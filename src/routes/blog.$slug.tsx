@@ -1,5 +1,6 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
+import { ErrorRecoveryScreen } from "@/components/ErrorRecoveryScreen";
 import { supabase } from "@/integrations/supabase/client";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -74,15 +75,7 @@ export const Route = createFileRoute("/blog/$slug")({
     };
   },
   component: BlogPostPage,
-  errorComponent: ({ error }) => (
-    <SiteLayout>
-      <div className="container-x py-24 text-center">
-        <h1 className="font-display text-2xl font-bold">Couldn't load this article</h1>
-        <p className="mt-2 text-muted-foreground text-sm">{error instanceof Error ? error.message : "Please try again."}</p>
-        <Link to="/blog" className="btn-primary mt-6 inline-flex">Back to blog</Link>
-      </div>
-    </SiteLayout>
-  ),
+  errorComponent: ErrorRecoveryScreen,
   notFoundComponent: () => (
     <SiteLayout>
       <div className="container-x py-24 text-center">

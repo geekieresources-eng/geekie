@@ -233,6 +233,14 @@
 @utility animate-float { animation: float-slow 6s ease-in-out infinite; }
 
 /* Branded loading screen animations */
+.loading-screen, .recovery-screen {
+  background: var(--gradient-hero);
+  color: var(--sky-soft);
+}
+.loading-ring-sky { border-color: color-mix(in oklch, var(--sky-bright) 55%, transparent); }
+.loading-ring-ember { border-color: color-mix(in oklch, var(--ember) 45%, transparent); }
+.loading-track { background: color-mix(in oklch, var(--sky-bright) 18%, transparent); }
+.loading-bar { background: var(--gradient-accent); }
 @keyframes loading-glow-pulse {
   0%,100% { opacity: 0.5; transform: scale(1); }
   50% { opacity: 0.9; transform: scale(1.15); }
