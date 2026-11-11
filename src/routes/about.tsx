@@ -48,15 +48,6 @@ function AboutPage() {
             partnered with global certification bodies to bring world-class curricula to Nigerian learners.
           </p>
         </div>
-        <div className="relative">
-          <img
-            src={globe}
-            alt="Global technology network"
-            loading="lazy"
-            className="rounded-3xl shadow-glow [animation:spin_40s_linear_infinite] motion-reduce:animate-none"
-          />
-        </div>
-
       </section>
 
       <section className="bg-muted/40 border-y border-border">
