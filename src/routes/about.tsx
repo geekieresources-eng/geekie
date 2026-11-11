@@ -33,7 +33,7 @@ function AboutPage() {
       />
 
       <section className="container-x py-20">
-        <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-foreground/85">
+        <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-foreground/85">
           <p>
             Geekie I-Solutions Limited is a technology innovation company committed to solving real-world problems
             through software engineering, artificial intelligence, data intelligence, research, and digital education.
