@@ -33,8 +33,8 @@ function AboutPage() {
         description="Geekie I-Solutions Limited combines engineering expertise, research capability, and emerging technologies to create solutions that empower individuals, organisations, and businesses."
       />
 
-      <section className="container-x py-20">
-        <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-foreground/85">
+      <section className="container-x py-14 md:py-20">
+        <div className="mx-auto max-w-3xl space-y-5 text-base md:text-lg leading-relaxed text-foreground/85">
           <p>
             Geekie I-Solutions Limited is a technology innovation company committed to solving real-world problems
             through software engineering, artificial intelligence, data intelligence, research, and digital education.
@@ -52,22 +52,67 @@ function AboutPage() {
       </section>
 
       <section className="bg-muted/40 border-y border-border">
-        <div className="container-x py-20 grid md:grid-cols-3 gap-5">
+        <div className="container-x py-14 md:py-20 grid md:grid-cols-3 gap-5">
           {pillars.map(({ icon: Icon, t, d }) => (
-            <div key={t} className="rounded-2xl border border-border bg-card p-7 shadow-card">
+            <div key={t} className="rounded-2xl border border-border bg-card p-6 md:p-7 shadow-card">
               <div className="h-12 w-12 rounded-xl grid place-items-center bg-gradient-to-br from-[color:var(--sky-bright)] to-[color:var(--deep)] text-white">
                 <Icon className="h-6 w-6" />
               </div>
-              <h3 className="mt-5 font-display text-xl font-semibold">{t}</h3>
-              <p className="mt-2 text-muted-foreground">{d}</p>
+              <h3 className="mt-5 font-display text-lg md:text-xl font-semibold">{t}</h3>
+              <p className="mt-2 text-sm md:text-base text-muted-foreground">{d}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="container-x py-20">
-        <h2 className="font-display text-3xl md:text-4xl font-bold max-w-2xl">What makes us different</h2>
-        <div className="mt-10 grid md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <section className="container-x py-14 md:py-20">
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-14">
+          <div className="mx-auto w-full max-w-xs lg:max-w-none">
+            <div className="relative">
+              <div
+                aria-hidden="true"
+                className="absolute -inset-3 rounded-3xl bg-gradient-to-br from-[color:var(--sky-bright)]/25 to-[color:var(--ember)]/25 blur-xl"
+              />
+              <img
+                src={founder.url}
+                alt="Mr. Christian Akpan, Founder and CEO of Geekie I-Solutions Limited"
+                loading="lazy"
+                decoding="async"
+                className="relative w-full rounded-3xl border border-border object-cover shadow-card"
+              />
+            </div>
+          </div>
+          <div className="text-center lg:text-left">
+            <span className="eyebrow">From the Founder</span>
+            <h2 className="mt-4 font-display text-2xl md:text-4xl font-bold leading-tight">
+              A word from our <span className="text-gradient">Founder &amp; CEO</span>
+            </h2>
+            <div className="relative mt-6">
+              <Quote aria-hidden="true" className="absolute -top-2 -left-1 h-8 w-8 text-[color:var(--ember)]/30" />
+              <p className="pl-0 md:pl-8 text-base md:text-lg leading-relaxed text-foreground/85">
+                "Every solution we build starts with one question: who does this empower? From training over
+                40,000 learners across Nigeria to shipping software that organisations depend on daily, our
+                mission has never changed — empower minds, drive innovation, and prove that world-class
+                technology can be built right here in Africa."
+              </p>
+            </div>
+            <div className="mt-6">
+              <div className="font-display text-lg font-semibold">Mr. Christian Akpan</div>
+              <div className="text-sm text-muted-foreground">Founder &amp; CEO, Geekie I-Solutions Limited</div>
+            </div>
+            <Link
+              to="/founder"
+              className="mt-7 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[color:var(--sky-bright)] to-[color:var(--deep)] px-6 py-3 text-sm font-semibold text-white shadow-card transition hover:opacity-90"
+            >
+              Read the full founder profile <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="container-x py-14 md:py-20">
+        <h2 className="font-display text-2xl md:text-4xl font-bold max-w-2xl">What makes us different</h2>
+        <div className="mt-8 md:mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             { icon: Lightbulb, t: "Research-driven", d: "Every solution starts with a real problem and ends with measurable impact." },
             { icon: Sparkles, t: "AI-native", d: "We don't bolt AI on — we design products with intelligence at the core." },
