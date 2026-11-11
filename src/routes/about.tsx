@@ -1,7 +1,8 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
-import { Target, Eye, Compass, Lightbulb, Globe2, Sparkles } from "lucide-react";
+import { Target, Eye, Compass, Lightbulb, Globe2, Sparkles, ArrowRight, Quote } from "lucide-react";
+import founder from "@/assets/founder.jpg.asset.json";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
