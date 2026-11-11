@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Target, Eye, Compass, Lightbulb, Globe2, Sparkles } from "lucide-react";
-import globe from "@/assets/globe-network.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
@@ -33,8 +32,8 @@ function AboutPage() {
         description="Geekie I-Solutions Limited combines engineering expertise, research capability, and emerging technologies to create solutions that empower individuals, organisations, and businesses."
       />
 
-      <section className="container-x py-20 grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
-        <div className="space-y-5 text-lg leading-relaxed text-foreground/85">
+      <section className="container-x py-20">
+        <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed text-foreground/85">
           <p>
             Geekie I-Solutions Limited is a technology innovation company committed to solving real-world problems
             through software engineering, artificial intelligence, data intelligence, research, and digital education.
@@ -49,15 +48,6 @@ function AboutPage() {
             partnered with global certification bodies to bring world-class curricula to Nigerian learners.
           </p>
         </div>
-        <div className="relative">
-          <img
-            src={globe}
-            alt="Global technology network"
-            loading="lazy"
-            className="rounded-3xl shadow-glow [animation:spin_40s_linear_infinite] motion-reduce:animate-none"
-          />
-        </div>
-
       </section>
 
       <section className="bg-muted/40 border-y border-border">
