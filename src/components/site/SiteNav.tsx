@@ -1,5 +1,5 @@
-import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Link, useRouterState } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
 import { Menu, X, ChevronDown, LayoutDashboard, LogIn } from "lucide-react";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import { useAuth } from "@/hooks/use-auth";
@@ -37,16 +37,11 @@ const nav: NavItem[] = [
   },
   { label: "Revolution", to: "/smart-school-revolution" },
   {
-    label: "Leadership",
-    children: [
-      { to: "/founder", label: "Founder" },
-      // { to: "/leadership", label: "Leadership Team" }, // hidden by request
-    ],
-  },
-  {
     label: "Company",
     children: [
       { to: "/about", label: "About Us" },
+      { to: "/founder", label: "Founder" },
+      { to: "/leadership", label: "Leadership Team" },
       { to: "/careers", label: "Careers" },
       { to: "/blog", label: "AI Research Blog" },
       { to: "/testimonials", label: "Testimonials" },
@@ -62,6 +57,20 @@ export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
   const { user } = useAuth();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Close the menu whenever the page changes
+  useEffect(() => { setOpen(false); setOpenGroup(null); }, [pathname]);
+
+  // Lock background scroll + close on Escape while the phone menu is open
+  useEffect(() => {
+    if (!open) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+  }, [open]);
 
   return (
     <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
@@ -130,17 +139,23 @@ export function SiteNav() {
         </div>
 
         <button
-          aria-label="Toggle menu"
-          className="lg:hidden p-2 rounded-md hover:bg-muted"
+          type="button"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="mobile-menu"
+          className="lg:hidden grid h-11 w-11 place-items-center rounded-lg hover:bg-muted active:bg-muted"
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
         </button>
       </div>
 
       {open && (
-        <div className="lg:hidden border-t border-border bg-background">
-          <div className="container-x py-4 flex flex-col gap-1">
+        <div
+          id="mobile-menu"
+          className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto overscroll-contain border-t border-border bg-background"
+        >
+          <nav aria-label="Mobile" className="container-x py-3 flex flex-col">
             {nav.map((item) => {
               if ("to" in item && item.to) {
                 return (
@@ -148,7 +163,9 @@ export function SiteNav() {
                     key={item.label}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="py-2 text-sm font-medium text-foreground/85"
+                    className="flex min-h-12 items-center border-b border-border/60 text-base font-medium text-foreground/90 active:bg-muted"
+                    activeProps={{ className: "text-[color:var(--deep)] font-semibold" }}
+                    activeOptions={{ exact: true }}
                   >
                     {item.label}
                   </Link>
@@ -157,23 +174,25 @@ export function SiteNav() {
               const children = (item as { children: NavLeaf[] }).children;
               const isOpen = openGroup === item.label;
               return (
-                <div key={item.label} className="border-b border-border/60 last:border-0">
+                <div key={item.label} className="border-b border-border/60">
                   <button
                     type="button"
+                    aria-expanded={isOpen}
                     onClick={() => setOpenGroup(isOpen ? null : item.label)}
-                    className="w-full flex items-center justify-between py-2 text-sm font-medium text-foreground/85"
+                    className="w-full flex min-h-12 items-center justify-between text-base font-medium text-foreground/90"
                   >
                     {item.label}
-                    <ChevronDown className={`h-4 w-4 transition-transform ${isOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
                   </button>
                   {isOpen && (
-                    <div className="pl-3 pb-2 flex flex-col gap-1">
+                    <div className="mb-2 flex flex-col rounded-xl bg-muted/50 p-1">
                       {children.map((c) => (
                         <Link
                           key={c.to + c.label}
                           to={c.to}
                           onClick={() => setOpen(false)}
-                          className="py-1.5 text-sm text-foreground/70"
+                          className="flex min-h-11 items-center rounded-lg px-3 text-[15px] text-foreground/80 active:bg-muted"
+                          activeProps={{ className: "text-[color:var(--deep)] font-semibold" }}
                         >
                           {c.label}
                         </Link>
@@ -183,11 +202,15 @@ export function SiteNav() {
                 </div>
               );
             })}
-            <Link to="/demo" onClick={() => setOpen(false)} className="btn-accent mt-3 self-start text-xs">
-              Book a Demo
-            </Link>
-
-          </div>
+            <div className="mt-5 grid grid-cols-2 gap-3 pb-8">
+              <Link to={user ? "/admin" : "/auth"} onClick={() => setOpen(false)} className="btn-ghost-light justify-center min-h-12" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
+                {user ? <><LayoutDashboard className="h-4 w-4" /> Admin</> : <><LogIn className="h-4 w-4" /> Sign in</>}
+              </Link>
+              <Link to="/demo" onClick={() => setOpen(false)} className="btn-accent justify-center min-h-12">
+                Book a Demo
+              </Link>
+            </div>
+          </nav>
         </div>
       )}
     </header>
