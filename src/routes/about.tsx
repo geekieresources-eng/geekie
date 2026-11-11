@@ -32,8 +32,8 @@ function AboutPage() {
         description="Geekie I-Solutions Limited combines engineering expertise, research capability, and emerging technologies to create solutions that empower individuals, organisations, and businesses."
       />
 
-      <section className="container-x py-20 grid lg:grid-cols-[1.2fr_1fr] gap-12 items-center">
-        <div className="space-y-5 text-lg leading-relaxed text-foreground/85">
+      <section className="container-x py-20">
+        <div className="max-w-3xl space-y-5 text-lg leading-relaxed text-foreground/85">
           <p>
             Geekie I-Solutions Limited is a technology innovation company committed to solving real-world problems
             through software engineering, artificial intelligence, data intelligence, research, and digital education.
