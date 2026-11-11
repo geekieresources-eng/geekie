@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import { Target, Eye, Compass, Lightbulb, Globe2, Sparkles } from "lucide-react";
-import globe from "@/assets/globe-network.jpg";
 
 export const Route = createFileRoute("/about")({
   head: () => ({
