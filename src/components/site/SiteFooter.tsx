@@ -30,6 +30,7 @@ const cols = [
     links: [
       { to: "/about", label: "About Us" },
       { to: "/founder", label: "Founder" },
+      { to: "/leadership", label: "Leadership Team" },
       { to: "/smart-school-revolution", label: "Smart School Revolution" },
       { to: "/blog", label: "Research Blog" },
       { to: "/careers", label: "Careers" },
