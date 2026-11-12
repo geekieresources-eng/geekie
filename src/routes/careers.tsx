@@ -118,8 +118,15 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setStatus("loading");
     setErr(null);
+    const name = form.full_name.trim();
+    const email = form.email.trim();
+    const phone = form.phone.trim();
+    if (name.length < 2 || name.length > 120) { setStatus("error"); setErr("Please enter your full name (2–120 characters)."); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || email.length > 255) { setStatus("error"); setErr("Please enter a valid email address."); return; }
+    if (phone && !/^[+()\d\s-]{7,20}$/.test(phone)) { setStatus("error"); setErr("Please enter a valid phone number."); return; }
+    if (form.cover_letter.trim().length > 5000) { setStatus("error"); setErr("Cover letter must be under 5,000 characters."); return; }
+    setStatus("loading");
     try {
       let cv_url: string | null = null;
       if (cv) {
@@ -130,7 +137,7 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
         const { error: upErr } = await supabase.storage.from("cvs").upload(path, cv, {
           contentType: cv.type || undefined,
         });
-        if (upErr) throw upErr;
+        if (upErr) throw new Error("We couldn't upload your CV. Please check it's a PDF or Word file under 10 MB and try again.");
         cv_url = path;
       }
       const { error } = await supabase.from("applications").insert({
@@ -141,7 +148,7 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
         cover_letter: form.cover_letter.trim() || null,
         cv_url,
       });
-      if (error) throw error;
+      if (error) throw new Error("We couldn't submit your application. Please check your details and try again.");
       setStatus("success");
     } catch (e) {
       setStatus("error");
@@ -184,7 +191,7 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
                 className="hidden"
               />
             </label>
-            {err && <p className="text-sm text-destructive">{err}</p>}
+            {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
             <button disabled={status === "loading"} className="btn-primary w-full justify-center">
               {status === "loading" && <Loader2 className="h-4 w-4 animate-spin" />} Submit application
             </button>

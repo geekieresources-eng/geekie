@@ -121,7 +121,7 @@ function RegisterDialog({ programme, onClose }: { programme: Programme; onClose:
       notes: form.notes.trim() || null,
     });
     if (error) {
-      setStatus("error"); setErr(error.message); return;
+      setStatus("error"); setErr("We couldn't complete your registration. This programme may have closed — please refresh and try again."); return;
     }
     setStatus("success");
     toast.success("Registration submitted");
