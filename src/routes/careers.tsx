@@ -124,7 +124,8 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
       let cv_url: string | null = null;
       if (cv) {
         if (cv.size > 10 * 1024 * 1024) throw new Error("CV must be under 10 MB");
-        const ext = cv.name.split(".").pop() || "pdf";
+        const ext = (cv.name.split(".").pop() || "pdf").toLowerCase();
+        if (!["pdf", "doc", "docx"].includes(ext)) throw new Error("CV must be a PDF or Word document");
         const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
         const { error: upErr } = await supabase.storage.from("cvs").upload(path, cv, {
           contentType: cv.type || undefined,
