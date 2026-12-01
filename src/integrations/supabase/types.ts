@@ -461,6 +461,418 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_accounts: {
+        Row: {
+          code: string
+          created_at: string
+          id: string
+          is_cash: boolean
+          kind: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          code: string
+          created_at?: string
+          id?: string
+          is_cash?: boolean
+          kind: string
+          name: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          id?: string
+          is_cash?: boolean
+          kind?: string
+          name?: string
+        }
+        Relationships: []
+      }
+      finance_audit_log: {
+        Row: {
+          action: string
+          actor_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string
+          entity: string
+          id: string
+          record_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          entity: string
+          id?: string
+          record_id: string
+        }
+        Update: {
+          action?: string
+          actor_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          entity?: string
+          id?: string
+          record_id?: string
+        }
+        Relationships: []
+      }
+      finance_bank_profiles: {
+        Row: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_name: string
+          account_number: string
+          bank_name: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          account_name?: string
+          account_number?: string
+          bank_name?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      finance_employees: {
+        Row: {
+          active: boolean
+          annual_rent: number
+          basic: number
+          created_at: string
+          email: string
+          full_name: string
+          housing: number
+          id: string
+          nhf_enabled: boolean
+          paye_state: string
+          pension_enabled: boolean
+          transport: number
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          annual_rent?: number
+          basic: number
+          created_at?: string
+          email: string
+          full_name: string
+          housing?: number
+          id?: string
+          nhf_enabled?: boolean
+          paye_state: string
+          pension_enabled?: boolean
+          transport?: number
+          user_id?: string | null
+        }
+        Update: {
+          active?: boolean
+          annual_rent?: number
+          basic?: number
+          created_at?: string
+          email?: string
+          full_name?: string
+          housing?: number
+          id?: string
+          nhf_enabled?: boolean
+          paye_state?: string
+          pension_enabled?: boolean
+          transport?: number
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      finance_inventory: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          quantity: number
+          reorder_level: number
+          sku: string
+          unit_cost: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          quantity?: number
+          reorder_level?: number
+          sku: string
+          unit_cost?: number
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          quantity?: number
+          reorder_level?: number
+          sku?: string
+          unit_cost?: number
+        }
+        Relationships: []
+      }
+      finance_invoices: {
+        Row: {
+          created_at: string
+          customer: string
+          customer_email: string
+          description: string
+          due_date: string
+          id: string
+          invoice_number: string
+          issue_date: string
+          issued_journal_id: string | null
+          payment_journal_id: string | null
+          status: string
+          subtotal: number
+          vat_rate: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer: string
+          customer_email?: string
+          description: string
+          due_date: string
+          id?: string
+          invoice_number: string
+          issue_date: string
+          issued_journal_id?: string | null
+          payment_journal_id?: string | null
+          status?: string
+          subtotal: number
+          vat_rate?: number
+        }
+        Update: {
+          created_at?: string
+          customer?: string
+          customer_email?: string
+          description?: string
+          due_date?: string
+          id?: string
+          invoice_number?: string
+          issue_date?: string
+          issued_journal_id?: string | null
+          payment_journal_id?: string | null
+          status?: string
+          subtotal?: number
+          vat_rate?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_invoices_issued_journal_id_fkey"
+            columns: ["issued_journal_id"]
+            isOneToOne: false
+            referencedRelation: "finance_journals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_invoices_payment_journal_id_fkey"
+            columns: ["payment_journal_id"]
+            isOneToOne: false
+            referencedRelation: "finance_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_journal_lines: {
+        Row: {
+          account_id: string
+          credit: number
+          debit: number
+          id: string
+          journal_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          account_id: string
+          credit?: number
+          debit?: number
+          id?: string
+          journal_id: string
+        }
+        Update: {
+          account_id?: string
+          credit?: number
+          debit?: number
+          id?: string
+          journal_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_journal_lines_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "finance_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_journal_lines_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "finance_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_journals: {
+        Row: {
+          cash_category: string
+          created_at: string
+          created_by: string
+          description: string
+          entry_date: string
+          id: string
+          reference: string
+        }
+        ComputedFields: never
+        Insert: {
+          cash_category?: string
+          created_at?: string
+          created_by: string
+          description: string
+          entry_date: string
+          id?: string
+          reference: string
+        }
+        Update: {
+          cash_category?: string
+          created_at?: string
+          created_by?: string
+          description?: string
+          entry_date?: string
+          id?: string
+          reference?: string
+        }
+        Relationships: []
+      }
+      finance_notes: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          period: string
+          title: string
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          period: string
+          title: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          period?: string
+          title?: string
+        }
+        Relationships: []
+      }
+      finance_payroll_runs: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          employees: NonNullable<Json>
+          employer_cost: number
+          gross: number
+          id: string
+          journal_id: string | null
+          net: number
+          period: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          employees: NonNullable<Json>
+          employer_cost: number
+          gross: number
+          id?: string
+          journal_id?: string | null
+          net: number
+          period: string
+          status?: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          employees?: NonNullable<Json>
+          employer_cost?: number
+          gross?: number
+          id?: string
+          journal_id?: string | null
+          net?: number
+          period?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_payroll_runs_journal_id_fkey"
+            columns: ["journal_id"]
+            isOneToOne: false
+            referencedRelation: "finance_journals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      finance_tax_computations: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          input: NonNullable<Json>
+          period: string
+          result: NonNullable<Json>
+          rule_version: string
+          tax_type: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          id?: string
+          input: NonNullable<Json>
+          period: string
+          result: NonNullable<Json>
+          rule_version: string
+          tax_type: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          input?: NonNullable<Json>
+          period?: string
+          result?: NonNullable<Json>
+          rule_version?: string
+          tax_type?: string
+        }
+        Relationships: []
+      }
       gallery_items: {
         Row: {
           category: string
@@ -906,6 +1318,40 @@ export type Database = {
       check_and_increment_rate_limit: {
         Args: { _key: string; _limit: number; _window_seconds: number }
         Returns: boolean
+      }
+      finance_approve_payroll: { Args: { p_id: string }; Returns: string }
+      finance_cashflow: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          amount: number
+          category: string
+        }[]
+      }
+      finance_invoice_action: {
+        Args: { p_action: string; p_id: string }
+        Returns: string
+      }
+      finance_post_journal: {
+        Args: {
+          p_category: string
+          p_date: string
+          p_description: string
+          p_lines: Json
+          p_reference: string
+        }
+        Returns: string
+      }
+      finance_trial_balance: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          code: string
+          credit: number
+          debit: number
+          id: string
+          is_cash: boolean
+          kind: string
+          name: string
+        }[]
       }
       has_role: {
         Args: {
