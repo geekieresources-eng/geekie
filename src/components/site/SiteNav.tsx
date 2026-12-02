@@ -56,7 +56,7 @@ const nav: NavItem[] = [
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
-  const { user } = useAuth();
+  const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   // Close the menu whenever the page changes
@@ -127,8 +127,8 @@ export function SiteNav() {
 
         <div className="hidden lg:flex items-center gap-2">
           {user ? (
-            <Link to="/admin" className="btn-ghost-light text-xs" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
-              <LayoutDashboard className="h-3.5 w-3.5" /> Admin
+            <Link to={isAdmin ? "/admin" : "/staff-bank-details"} className="btn-ghost-light text-xs" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
+              <LayoutDashboard className="h-3.5 w-3.5" /> {isAdmin ? "Admin" : "My bank details"}
             </Link>
           ) : (
             <Link to="/auth" className="btn-ghost-light text-xs" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
@@ -203,8 +203,8 @@ export function SiteNav() {
               );
             })}
             <div className="mt-5 grid grid-cols-2 gap-3 pb-8">
-              <Link to={user ? "/admin" : "/auth"} onClick={() => setOpen(false)} className="btn-ghost-light justify-center min-h-12" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
-                {user ? <><LayoutDashboard className="h-4 w-4" /> Admin</> : <><LogIn className="h-4 w-4" /> Sign in</>}
+              <Link to={user ? isAdmin ? "/admin" : "/staff-bank-details" : "/auth"} onClick={() => setOpen(false)} className="btn-ghost-light justify-center min-h-12" style={{ color: "var(--foreground)", borderColor: "var(--border)" }}>
+                {user ? <><LayoutDashboard className="h-4 w-4" /> {isAdmin ? "Admin" : "My bank details"}</> : <><LogIn className="h-4 w-4" /> Sign in</>}
               </Link>
               <Link to="/demo" onClick={() => setOpen(false)} className="btn-accent justify-center min-h-12">
                 Book a Demo

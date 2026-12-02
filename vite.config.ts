@@ -53,11 +53,16 @@ export default defineConfig({
           clientsClaim: true,
           skipWaiting: true,
           navigateFallback: "/",
-          navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//, /^\/admin/, /^\/sitemap\.xml$/],
+          navigateFallbackDenylist: [/^\/~oauth/, /^\/api\//, /^\/admin/, /^\/staff-bank-details/, /^\/auth/, /^\/reset-password/, /^\/sitemap\.xml$/],
           runtimeCaching: [
             {
+              // Private workstation and staff pages must never be cached offline.
+              urlPattern: ({ url }) => /^\/(admin(?:\/|$)|staff-bank-details(?:\/|$)|auth(?:\/|$)|reset-password(?:\/|$)|_serverFn(?:\/|$))/.test(url.pathname),
+              handler: "NetworkOnly",
+            },
+            {
               // HTML navigations must never be served cache-first.
-              urlPattern: ({ request }) => request.mode === "navigate",
+              urlPattern: ({ request, url }) => request.mode === "navigate" && !/^\/(admin(?:\/|$)|staff-bank-details(?:\/|$)|auth(?:\/|$)|reset-password(?:\/|$))/.test(url.pathname),
               handler: "NetworkFirst",
               options: {
                 cacheName: "geekie-pages",

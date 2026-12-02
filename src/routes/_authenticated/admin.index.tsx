@@ -3,6 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { GPORTAL_MODULES } from "@/lib/gportal-modules";
 import { RealtimeNotifications } from "@/components/admin/RealtimeNotifications";
+import { FinanceSummary } from "@/components/finance/FinanceSummary";
+import { financeOptions, defaultDates } from "@/components/finance/FinanceWorkspace";
 import {
   Area,
   AreaChart,
@@ -39,6 +41,16 @@ import {
 } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/admin/")({
+  head: () => ({ meta: [
+    { title: "Company dashboard | Geekie I-Solutions Limited" },
+    { name: "description", content: "Private company finances and website activity dashboard." },
+    { property: "og:title", content: "Geekie company dashboard" },
+    { property: "og:description", content: "Private financial and website administration." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary" },
+    { name: "robots", content: "noindex,nofollow" },
+  ] }),
+  loader: ({ context }) => { const { from, to } = defaultDates(); return context.queryClient.ensureQueryData(financeOptions(from, to)); },
   component: AdminDashboard,
 });
 
@@ -292,7 +304,7 @@ function AdminDashboard() {
     <div className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-bold">Website analytics</h1>
+          <h1 className="font-display text-3xl font-bold">Company dashboard</h1>
           <p className="mt-2 text-muted-foreground">
             Everything happening across the Geekie I-Solutions website — leads, enquiries, content, engagement and AI usage.
           </p>
@@ -316,6 +328,7 @@ function AdminDashboard() {
         </div>
       </div>
 
+      <FinanceSummary />
       <RealtimeNotifications />
 
 

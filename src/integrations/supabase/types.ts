@@ -551,6 +551,40 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_company_profile: {
+        Row: {
+          annual_receipts_band: string
+          annual_receipts_upper_bound: number | null
+          fixed_assets: number | null
+          id: boolean
+          paye_state: string | null
+          payment_service: string
+          tax_exemption_reviewed: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          annual_receipts_band?: string
+          annual_receipts_upper_bound?: number | null
+          fixed_assets?: number | null
+          id?: boolean
+          paye_state?: string | null
+          payment_service?: string
+          tax_exemption_reviewed?: boolean
+          updated_at?: string
+        }
+        Update: {
+          annual_receipts_band?: string
+          annual_receipts_upper_bound?: number | null
+          fixed_assets?: number | null
+          id?: boolean
+          paye_state?: string | null
+          payment_service?: string
+          tax_exemption_reviewed?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       finance_employees: {
         Row: {
           active: boolean

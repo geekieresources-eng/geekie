@@ -4,4 +4,4 @@
 - [ ] Add employee-owned bank details and payroll preparation without live transfers.
 - [ ] Test financial calculations, access controls, and an authenticated record-to-report workflow.
 - [ ] Live bank transfers via Paystack — blocked: the available Paystack connector excludes transfer and transfer-recipient endpoints; no workaround or secret-key bypass will be implemented.
-- [ ] Company-specific tax sign-off — annual sales confirmed below ₦25 million; blocked pending staff residence state, fixed-asset value, applicability confirmation, and accountant review.
+- [ ] Company-specific tax sign-off — annual sales confirmed below ₦25 million; staff residence confirmed as Ebonyi State; blocked pending fixed-asset value, applicability confirmation, and accountant review.

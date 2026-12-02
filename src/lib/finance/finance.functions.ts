@@ -15,7 +15,7 @@ function checked<T>(r:{data:T;error:unknown}) { if(r.error) throw new Error('Una
 export const financeQuerySchema=z.object({from:dateSchema,to:dateSchema}).refine(d=>d.from<=d.to,'Start date must not follow end date');
 export const getFinance=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(financeQuerySchema).handler(async({data,context})=>{
   const db=context.supabase;await admin(db,context.userId);
-  const [accounts,journals,invoices,inventory,employees,payroll,taxes,notes,audit,balance,period,cashflow,banks]=await Promise.all([
+  const [accounts,journals,invoices,inventory,employees,payroll,taxes,notes,audit,balance,period,cashflow,banks,profile]=await Promise.all([
     db.from('finance_accounts').select('*').order('code').limit(1000),
     db.from('finance_journals').select('*,finance_journal_lines(*)').gte('entry_date',data.from).lte('entry_date',data.to).order('entry_date',{ascending:false}).limit(200),
     db.from('finance_invoices').select('*').order('created_at',{ascending:false}).limit(200),
@@ -28,9 +28,10 @@ export const getFinance=createServerFn({method:'POST'}).middleware([requireSupab
     db.rpc('finance_trial_balance',{p_from:'1900-01-01',p_to:data.to}),db.rpc('finance_trial_balance',{p_from:data.from,p_to:data.to}),
     db.rpc('finance_cashflow',{p_from:data.from,p_to:data.to}),
     db.from('finance_bank_profiles').select('user_id,bank_name,account_number,account_name').order('updated_at',{ascending:false}).limit(1000),
+    db.from('finance_company_profile').select('*').eq('id',true).single(),
   ]);
   const mapBalance=(r:typeof balance):BalanceRow[]=>checked(r)?.map(x=>({...x,debit:Number(x.debit),credit:Number(x.credit)}))??[];
-  return {accounts:checked(accounts)??[],journals:checked(journals)??[],invoices:checked(invoices)??[],inventory:checked(inventory)??[],employees:checked(employees)??[],payroll:checked(payroll)??[],taxes:checked(taxes)??[],notes:checked(notes)??[],audit:checked(audit)??[],balance:mapBalance(balance),period:mapBalance(period),cashflow:checked(cashflow)??[],banks:(checked(banks)??[]).map(b=>({user_id:b.user_id,bank_name:b.bank_name,account_name:b.account_name,last_four:b.account_number.slice(-4)}))};
+  return {accounts:checked(accounts)??[],journals:checked(journals)??[],invoices:checked(invoices)??[],inventory:checked(inventory)??[],employees:checked(employees)??[],payroll:checked(payroll)??[],taxes:checked(taxes)??[],notes:checked(notes)??[],audit:checked(audit)??[],balance:mapBalance(balance),period:mapBalance(period),cashflow:checked(cashflow)??[],banks:(checked(banks)??[]).map(b=>({user_id:b.user_id,bank_name:b.bank_name,account_name:b.account_name,last_four:b.account_number.slice(-4)})),profile:checked(profile)};
 });
 export const saveAccount=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(accountSchema).handler(async({data,context})=>{await admin(context.supabase,context.userId);return checked(await context.supabase.from('finance_accounts').insert(data).select('id').single());});
 export const postJournal=createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator(journalSchema).handler(async({data,context})=>{await admin(context.supabase,context.userId);return checked(await context.supabase.rpc('finance_post_journal',{p_reference:data.reference,p_date:data.entry_date,p_description:data.description,p_category:data.cash_category,p_lines:data.lines}));});

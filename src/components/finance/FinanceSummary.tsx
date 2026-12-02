@@ -1,0 +1,7 @@
+import { Link } from '@tanstack/react-router';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Wallet,ArrowUpRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { financeOptions,defaultDates } from './FinanceWorkspace';
+import { statements,naira } from '@/lib/finance/engine';
+export function FinanceSummary(){const {from,to}=defaultDates();const {data}=useSuspenseQuery(financeOptions(from,to));const all=statements(data.balance),period=statements(data.period);return <section className="border-y border-border py-6"><div className="flex flex-wrap items-center justify-between gap-4 mb-5"><h2 className="font-display text-xl font-semibold flex items-center gap-2"><Wallet className="h-5 w-5 text-primary"/>Company finances</h2><Button asChild variant="outline" className="min-h-11"><Link to="/admin/finance">Open finance workstation<ArrowUpRight/></Link></Button></div><dl className="grid sm:grid-cols-2 xl:grid-cols-4 gap-6">{[['Cash & bank',all.cash],['Year-to-date income',period.income],['Year-to-date expenses',period.expenses],['Year-to-date profit / loss',period.profit]].map(([label,value])=><div key={String(label)}><dt className="text-xs text-muted-foreground">{label}</dt><dd className="text-xl mt-2 font-semibold break-words tabular-nums">{naira(Number(value))}</dd></div>)}</dl><p className="mt-4 text-xs text-muted-foreground">Posted ledger balances · Salary transfers are not enabled.</p></section>;}
