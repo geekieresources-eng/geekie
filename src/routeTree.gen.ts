@@ -38,6 +38,7 @@ import { Route as SstfRouteImport } from './routes/sstf'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TestimonialsRouteImport } from './routes/testimonials'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
+import { Route as AuthenticatedStaffBankDetailsRouteImport } from './routes/_authenticated/staff-bank-details'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -47,6 +48,7 @@ import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedAdminApplicationsRouteImport } from './routes/_authenticated/admin.applications'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
 import { Route as AuthenticatedAdminFeedbackRouteImport } from './routes/_authenticated/admin.feedback'
+import { Route as AuthenticatedAdminFinanceRouteImport } from './routes/_authenticated/admin.finance'
 import { Route as AuthenticatedAdminGalleryRouteImport } from './routes/_authenticated/admin.gallery'
 import { Route as AuthenticatedAdminInnovationRouteImport } from './routes/_authenticated/admin.innovation'
 import { Route as AuthenticatedAdminJobsRouteImport } from './routes/_authenticated/admin.jobs'
@@ -204,6 +206,12 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   path: '/admin',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedStaffBankDetailsRoute =
+  AuthenticatedStaffBankDetailsRouteImport.update({
+    id: '/staff-bank-details',
+    path: '/staff-bank-details',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
   id: '/api/chat',
   path: '/api/chat',
@@ -249,6 +257,12 @@ const AuthenticatedAdminFeedbackRoute =
   AuthenticatedAdminFeedbackRouteImport.update({
     id: '/feedback',
     path: '/feedback',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminFinanceRoute =
+  AuthenticatedAdminFinanceRouteImport.update({
+    id: '/finance',
+    path: '/finance',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 const AuthenticatedAdminGalleryRoute =
@@ -343,6 +357,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/staff-bank-details': typeof AuthenticatedStaffBankDetailsRoute
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/gportal/$module': typeof GportalModuleRoute
@@ -351,6 +366,7 @@ export interface FileRoutesByFullPath {
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -392,6 +408,7 @@ export interface FileRoutesByTo {
   '/sstf': typeof SstfRoute
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
+  '/staff-bank-details': typeof AuthenticatedStaffBankDetailsRoute
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/gportal/$module': typeof GportalModuleRoute
@@ -400,6 +417,7 @@ export interface FileRoutesByTo {
   '/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
+  '/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -444,6 +462,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/testimonials': typeof TestimonialsRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRouteWithChildren
+  '/_authenticated/staff-bank-details': typeof AuthenticatedStaffBankDetailsRoute
   '/api/chat': typeof ApiChatRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/gportal/$module': typeof GportalModuleRoute
@@ -452,6 +471,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/applications': typeof AuthenticatedAdminApplicationsRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
   '/_authenticated/admin/feedback': typeof AuthenticatedAdminFeedbackRoute
+  '/_authenticated/admin/finance': typeof AuthenticatedAdminFinanceRoute
   '/_authenticated/admin/gallery': typeof AuthenticatedAdminGalleryRoute
   '/_authenticated/admin/innovation': typeof AuthenticatedAdminInnovationRoute
   '/_authenticated/admin/jobs': typeof AuthenticatedAdminJobsRoute
@@ -496,6 +516,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testimonials'
     | '/admin'
+    | '/staff-bank-details'
     | '/api/chat'
     | '/blog/$slug'
     | '/gportal/$module'
@@ -504,6 +525,7 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/blog'
     | '/admin/feedback'
+    | '/admin/finance'
     | '/admin/gallery'
     | '/admin/innovation'
     | '/admin/jobs'
@@ -545,6 +567,7 @@ export interface FileRouteTypes {
     | '/sstf'
     | '/terms'
     | '/testimonials'
+    | '/staff-bank-details'
     | '/api/chat'
     | '/blog/$slug'
     | '/gportal/$module'
@@ -553,6 +576,7 @@ export interface FileRouteTypes {
     | '/admin/applications'
     | '/admin/blog'
     | '/admin/feedback'
+    | '/admin/finance'
     | '/admin/gallery'
     | '/admin/innovation'
     | '/admin/jobs'
@@ -596,6 +620,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/testimonials'
     | '/_authenticated/admin'
+    | '/_authenticated/staff-bank-details'
     | '/api/chat'
     | '/blog/$slug'
     | '/gportal/$module'
@@ -604,6 +629,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/applications'
     | '/_authenticated/admin/blog'
     | '/_authenticated/admin/feedback'
+    | '/_authenticated/admin/finance'
     | '/_authenticated/admin/gallery'
     | '/_authenticated/admin/innovation'
     | '/_authenticated/admin/jobs'
@@ -861,6 +887,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/staff-bank-details': {
+      id: '/_authenticated/staff-bank-details'
+      path: '/staff-bank-details'
+      fullPath: '/staff-bank-details'
+      preLoaderRoute: typeof AuthenticatedStaffBankDetailsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/chat': {
       id: '/api/chat'
       path: '/api/chat'
@@ -922,6 +955,13 @@ declare module '@tanstack/react-router' {
       path: '/feedback'
       fullPath: '/admin/feedback'
       preLoaderRoute: typeof AuthenticatedAdminFeedbackRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/finance': {
+      id: '/_authenticated/admin/finance'
+      path: '/finance'
+      fullPath: '/admin/finance'
+      preLoaderRoute: typeof AuthenticatedAdminFinanceRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
     '/_authenticated/admin/gallery': {
@@ -1008,6 +1048,7 @@ interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminApplicationsRoute: typeof AuthenticatedAdminApplicationsRoute
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
   AuthenticatedAdminFeedbackRoute: typeof AuthenticatedAdminFeedbackRoute
+  AuthenticatedAdminFinanceRoute: typeof AuthenticatedAdminFinanceRoute
   AuthenticatedAdminGalleryRoute: typeof AuthenticatedAdminGalleryRoute
   AuthenticatedAdminInnovationRoute: typeof AuthenticatedAdminInnovationRoute
   AuthenticatedAdminJobsRoute: typeof AuthenticatedAdminJobsRoute
@@ -1024,6 +1065,7 @@ const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminApplicationsRoute: AuthenticatedAdminApplicationsRoute,
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
   AuthenticatedAdminFeedbackRoute: AuthenticatedAdminFeedbackRoute,
+  AuthenticatedAdminFinanceRoute: AuthenticatedAdminFinanceRoute,
   AuthenticatedAdminGalleryRoute: AuthenticatedAdminGalleryRoute,
   AuthenticatedAdminInnovationRoute: AuthenticatedAdminInnovationRoute,
   AuthenticatedAdminJobsRoute: AuthenticatedAdminJobsRoute,
@@ -1041,10 +1083,12 @@ const AuthenticatedAdminRouteWithChildren =
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRouteWithChildren
+  AuthenticatedStaffBankDetailsRoute: typeof AuthenticatedStaffBankDetailsRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminRoute: AuthenticatedAdminRouteWithChildren,
+  AuthenticatedStaffBankDetailsRoute: AuthenticatedStaffBankDetailsRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -10,3 +10,8 @@
 <!-- LOVABLE:END -->
 
 - Use the shared ErrorRecoveryScreen for root, default, and explicit route error boundaries; it hides internal errors and retries loaders before resetting.
+- Keep finance mutations authenticated and admin-authorised, and post journals through the atomic database functions; this prevents partial or unbalanced ledger entries.
+- Derive financial statements from all posted journal lines, not recent-list snapshots; this keeps totals accurate as records grow.
+- Keep Nigerian tax calculations versioned and shared between server handlers and tests, and label results as estimates; company-specific reliefs and filing require review.
+- Store staff bank details separately with owner-scoped access and redact account numbers from company audit logs; salary details must not leak into general activity feeds.
+- Never represent a payroll accrual as a completed payment; the available Paystack connector excludes payouts and cannot be bypassed with a direct secret-key integration.

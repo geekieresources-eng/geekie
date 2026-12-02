@@ -6,7 +6,7 @@ import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
   Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon, Sparkles,
-  Library, BarChart3, Globe2, Bot,
+  Library, BarChart3, Globe2, Bot, Wallet,
 } from "lucide-react";
 
 
@@ -28,6 +28,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 const nav = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
+  { to: "/admin/finance", label: "Finance Workstation", icon: Wallet },
   { to: "/admin/messages", label: "Messages", icon: MessageSquare },
   { to: "/admin/registrations", label: "Course Registrations", icon: GraduationCap },
   { to: "/admin/applications", label: "Job Applications", icon: Briefcase },
@@ -87,7 +88,7 @@ function AdminLayout() {
           <img src={logo.url} alt="" className="h-8 w-8" />
           <div className="leading-tight">
             <div className="font-display text-sm font-bold">Geekie Admin</div>
-            <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">CMS Console</div>
+            <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Company Workstation</div>
           </div>
         </Link>
         <nav className="flex-1 p-3 space-y-1">
@@ -115,7 +116,7 @@ function AdminLayout() {
           </button>
         </div>
       </aside>
-      <main className="p-6 lg:p-10">
+      <main className="min-w-0 p-4 sm:p-6 lg:p-10">
         <Outlet />
       </main>
     </div>
