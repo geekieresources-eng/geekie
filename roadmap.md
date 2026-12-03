@@ -1,4 +1,5 @@
 # Finance workstation
+- [ ] Fix the missing public mobile navigation first and verify menu access across pages.
 - [ ] Add admin-only financial records, atomic double-entry posting, and immutable audit history.
 - [ ] Build finance overview, chart of accounts, income/expenses, journals, reports, notes, invoices, inventory, payroll, tax computations, and audit views.
 - [ ] Add employee-owned bank details and payroll preparation without live transfers.

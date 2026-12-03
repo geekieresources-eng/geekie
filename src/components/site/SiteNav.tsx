@@ -1,8 +1,9 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, X, ChevronDown, LayoutDashboard, LogIn } from "lucide-react";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 type NavLeaf = { to: string; label: string; hash?: string };
 type NavItem = { label: string; to?: string } | { label: string; children: NavLeaf[] };
@@ -56,6 +57,8 @@ const nav: NavItem[] = [
 export function SiteNav() {
   const [open, setOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const { user, isAdmin } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
@@ -67,23 +70,31 @@ export function SiteNav() {
     if (!open) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const frame = requestAnimationFrame(() => headerRef.current?.querySelector<HTMLAnchorElement>('#mobile-menu a')?.focus());
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") { setOpen(false); return; }
+      if (e.key !== "Tab") return;
+      const controls = Array.from(headerRef.current?.querySelectorAll<HTMLElement>('a, button:not([disabled])') ?? []).filter(el => el.getClientRects().length > 0);
+      const first = controls[0], last = controls.at(-1);
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
+    };
     window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); };
+    return () => { cancelAnimationFrame(frame); document.body.style.overflow = prev; window.removeEventListener("keydown", onKey); triggerRef.current?.focus(); };
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border/60 bg-background/80 backdrop-blur-xl">
-      <div className="container-x flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5">
+    <header ref={headerRef} className="sticky top-0 z-70 border-b border-border/60 bg-background/80 backdrop-blur-xl">
+      <div className="container-x grid grid-cols-[minmax(0,1fr)_auto] h-16 items-center gap-3 lg:flex lg:justify-between">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5">
           <img src={logo.url} alt="Geekie I-Solutions" width={36} height={36} className="h-9 w-9 object-contain" />
-          <div className="leading-tight">
-            <div className="font-display text-[15px] font-bold tracking-tight">Geekie I-Solutions</div>
+          <div className="min-w-0 leading-tight">
+            <div className="font-display text-[15px] font-bold truncate">Geekie I-Solutions</div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Empowering Minds</div>
           </div>
         </Link>
 
-        <nav className="hidden lg:flex items-center gap-1">
+        <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
           {nav.map((item) => {
             if ("to" in item && item.to) {
               return (
@@ -100,14 +111,14 @@ export function SiteNav() {
             const children = (item as { children: NavLeaf[] }).children;
             return (
               <div key={item.label} className="relative group">
-                <button
+                <Button variant="ghost"
                   type="button"
                   className="flex items-center gap-1 px-3 py-2 text-sm font-medium text-foreground/75 hover:text-foreground transition-colors rounded-md"
                 >
                   {item.label}
                   <ChevronDown className="h-3.5 w-3.5 transition-transform group-hover:rotate-180" />
-                </button>
-                <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 transition-all absolute top-full left-0 pt-2 min-w-[220px]">
+                </Button>
+                <div className="invisible opacity-0 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 transition-all absolute top-full left-0 pt-2 min-w-[220px]">
                   <div className="rounded-xl border border-border bg-popover shadow-card overflow-hidden p-1.5">
                     {children.map((c) => (
                       <Link
@@ -138,22 +149,22 @@ export function SiteNav() {
           <Link to="/demo" className="btn-accent text-xs">Book a Demo</Link>
         </div>
 
-        <button
+        <Button ref={triggerRef} variant="ghost" size="icon"
           type="button"
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-menu"
-          className="lg:hidden grid h-11 w-11 place-items-center rounded-lg hover:bg-muted active:bg-muted"
+          className="lg:hidden grid h-11 w-11 shrink-0 place-items-center rounded-lg hover:bg-muted active:bg-muted"
           onClick={() => setOpen((v) => !v)}
         >
           {open ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        </Button>
       </div>
 
       {open && (
         <div
           id="mobile-menu"
-          className="lg:hidden fixed inset-x-0 top-16 bottom-0 z-50 overflow-y-auto overscroll-contain border-t border-border bg-background"
+          className="lg:hidden absolute inset-x-0 top-full h-[calc(100dvh-4rem)] overflow-y-auto overscroll-contain border-t border-border bg-background"
         >
           <nav aria-label="Mobile" className="container-x py-3 flex flex-col">
             {nav.map((item) => {
@@ -175,15 +186,15 @@ export function SiteNav() {
               const isOpen = openGroup === item.label;
               return (
                 <div key={item.label} className="border-b border-border/60">
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     aria-expanded={isOpen}
                     onClick={() => setOpenGroup(isOpen ? null : item.label)}
-                    className="w-full flex min-h-12 items-center justify-between text-base font-medium text-foreground/90"
+                    className="w-full flex min-h-12 h-auto px-0 items-center justify-between text-base font-medium text-foreground/90"
                   >
                     {item.label}
                     <ChevronDown className={`h-5 w-5 shrink-0 transition-transform ${isOpen ? "rotate-180" : ""}`} />
-                  </button>
+                  </Button>
                   {isOpen && (
                     <div className="mb-2 flex flex-col rounded-xl bg-muted/50 p-1">
                       {children.map((c) => (

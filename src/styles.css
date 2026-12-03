@@ -265,3 +265,24 @@
 @media (prefers-reduced-motion: reduce) {
   .loading-glow, .loading-ring, .loading-logo, .loading-bar { animation: none; }
 }
+
+@media print {
+  body:has(.finance-invoice-print) * { visibility: hidden; }
+  body .finance-invoice-print,
+  body .finance-invoice-print * { visibility: visible; }
+  body .finance-invoice-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+    background: var(--background);
+    color: var(--foreground);
+  }
+  body .finance-invoice-print .finance-no-print,
+  body .finance-invoice-print > button:last-child { display: none; }
+}
