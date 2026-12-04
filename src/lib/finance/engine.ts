@@ -39,7 +39,7 @@ export function computeTax(raw: TaxInput): TaxResult {
   if(d.exempt_confirmed && d.tax_type==='PAYE') steps.push('Documented minimum-wage/other lawful exemption expressly confirmed.');
   return {amount: result, basis, rate, steps, rule_version: RULE_VERSION, status: 'estimate'};
 }
-export const employeeSchema = z.object({ full_name: z.string().trim().min(2).max(120), email: z.string().email(), user_id: z.union([z.string().uuid(),z.literal('')]).default(''), basic: amount, housing: amount.default(0), transport: amount.default(0), annual_rent: amount.default(0), paye_state: z.string().trim().min(2).max(80), pension_enabled: z.boolean().default(true), nhf_enabled: z.boolean().default(false) });
+export const employeeSchema = z.object({ id:z.string().uuid().optional(), full_name: z.string().trim().min(2).max(120), email: z.string().email(), user_id: z.union([z.string().uuid(),z.literal('')]).default(''), basic: amount, housing: amount.default(0), transport: amount.default(0), annual_rent: amount.default(0), paye_state: z.string().trim().min(2).max(80), pension_enabled: z.boolean().default(true), nhf_enabled: z.boolean().default(false) });
 export type EmployeeInput = z.infer<typeof employeeSchema>;
 export function payrollEmployee(e: EmployeeInput & {id?: string}) {
   const gross=money(e.basic+e.housing+e.transport), pension=e.pension_enabled?money(gross*.08):0, employer_pension=e.pension_enabled?money(gross*.1):0, nhf=e.nhf_enabled?money(e.basic*.025):0, nsitf=money(gross*.01);

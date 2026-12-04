@@ -1,12 +1,14 @@
 import { createFileRoute, Link, Outlet, redirect, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/use-auth";
 import logo from "@/assets/geekie-logo.png.asset.json";
 import {
   LayoutDashboard, MessageSquare, GraduationCap, Briefcase, FileText,
   Quote, BookOpen, LogOut, ShieldAlert, Loader2, Image as ImageIcon, Sparkles,
-  Library, BarChart3, Globe2, Bot, Wallet,
+  Library, BarChart3, Globe2, Bot, Wallet, Menu, X,
 } from "lucide-react";
 
 
@@ -48,9 +50,19 @@ function AdminLayout() {
   const { user, isAdmin, loading } = useAuth();
   const router = useRouter();
   const [signingOut, setSigningOut] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const queryClient = useQueryClient();
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') setMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
 
   const handleSignOut = async () => {
     setSigningOut(true);
+    await queryClient.cancelQueries();
+    queryClient.clear();
     await supabase.auth.signOut();
     router.navigate({ to: "/auth", replace: true });
   };
@@ -84,27 +96,31 @@ function AdminLayout() {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-[260px_1fr] bg-muted/30">
       <aside className="border-r border-border bg-card flex flex-col">
-        <Link to="/" className="flex items-center gap-2.5 px-5 py-5 border-b border-border">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center px-5 py-4 border-b border-border">
+        <Link to="/" className="flex min-w-0 items-center gap-2.5">
           <img src={logo.url} alt="" className="h-8 w-8" />
           <div className="leading-tight">
             <div className="font-display text-sm font-bold">Geekie Admin</div>
             <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">Company Workstation</div>
           </div>
         </Link>
-        <nav className="flex-1 p-3 space-y-1">
+        <Button variant="ghost" size="icon" className="lg:hidden h-11 w-11 shrink-0" aria-label={menuOpen?'Close workstation menu':'Open workstation menu'} aria-expanded={menuOpen} aria-controls="admin-navigation" onClick={()=>setMenuOpen(v=>!v)}>{menuOpen?<X/>:<Menu/>}</Button>
+        </div>
+        <nav id="admin-navigation" aria-label="Company administration" className={`${menuOpen?'block':'hidden'} lg:block flex-1 p-3 space-y-1`}>
           {nav.map(({ to, label, icon: Icon, exact }) => (
             <Link
               key={to}
               to={to}
+              onClick={()=>setMenuOpen(false)}
               activeOptions={{ exact }}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-foreground/75 hover:bg-muted hover:text-foreground transition"
+              className="flex min-h-11 items-center gap-2.5 px-3 py-2 rounded-lg text-sm text-foreground/75 hover:bg-muted hover:text-foreground transition"
               activeProps={{ className: "bg-[color:var(--sky)]/10 text-[color:var(--deep)] font-medium" }}
             >
               <Icon className="h-4 w-4" /> {label}
             </Link>
           ))}
         </nav>
-        <div className="p-3 border-t border-border">
+        <div className={`${menuOpen?'block':'hidden'} lg:block p-3 border-t border-border`}>
           <div className="px-3 py-2 text-xs text-muted-foreground truncate">{user?.email}</div>
           <button
             onClick={handleSignOut}

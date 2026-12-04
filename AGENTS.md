@@ -15,3 +15,5 @@
 - Keep Nigerian tax calculations versioned and shared between server handlers and tests, and label results as estimates; company-specific reliefs and filing require review.
 - Store staff bank details separately with owner-scoped access and redact account numbers from company audit logs; salary details must not leak into general activity feeds.
 - Never represent a payroll accrual as a completed payment; the available Paystack connector excludes payouts and cannot be bypassed with a direct secret-key integration.
+- Size the public mobile menu below its sticky header with viewport-relative height, not fixed bottom positioning inside a backdrop-filtered ancestor; filtered headers otherwise collapse its visible area.
+- Exclude private finance and staff pages from service-worker caches; financial and bank records must not remain readable offline after sign-out.
