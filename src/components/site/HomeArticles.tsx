@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowRight, Calendar, Loader2 } from "lucide-react";
+import { contentImageUrl } from "@/lib/content-images";
 
 type Post = {
   id: string;
@@ -74,7 +75,7 @@ export function HomeArticles() {
                 <div className="aspect-[16/9] overflow-hidden bg-gradient-to-br from-[color:var(--sky-bright)]/20 to-[color:var(--deep)]/20">
                   {p.hero_image_url ? (
                     <img
-                      src={p.hero_image_url}
+                      src={contentImageUrl("blog-images", p.hero_image_url) ?? undefined}
                       alt={p.title}
                       className="h-full w-full object-cover group-hover:scale-105 transition"
                     />

@@ -128,27 +128,20 @@ function ApplyDialog({ jobTitle, onClose }: { jobTitle: string; onClose: () => v
     if (form.cover_letter.trim().length > 5000) { setStatus("error"); setErr("Cover letter must be under 5,000 characters."); return; }
     setStatus("loading");
     try {
-      let cv_url: string | null = null;
-      if (cv) {
-        if (cv.size > 10 * 1024 * 1024) throw new Error("CV must be under 10 MB");
-        const ext = (cv.name.split(".").pop() || "pdf").toLowerCase();
-        if (!["pdf", "doc", "docx"].includes(ext)) throw new Error("CV must be a PDF or Word document");
-        const path = `${Date.now()}-${crypto.randomUUID()}.${ext}`;
-        const { error: upErr } = await supabase.storage.from("cvs").upload(path, cv, {
-          contentType: cv.type || undefined,
-        });
-        if (upErr) throw new Error("We couldn't upload your CV. Please check it's a PDF or Word file under 10 MB and try again.");
-        cv_url = path;
-      }
-      const { error } = await supabase.from("applications").insert({
-        full_name: form.full_name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim() || null,
-        job_title: jobTitle,
-        cover_letter: form.cover_letter.trim() || null,
-        cv_url,
-      });
-      if (error) throw new Error("We couldn't submit your application. Please check your details and try again.");
+      if (!cv) throw new Error("Please attach your CV as a PDF or Word document.");
+      if (cv.size > 10 * 1024 * 1024) throw new Error("CV must be under 10 MB");
+      const ext = (cv.name.split(".").pop() || "").toLowerCase();
+      if (!["pdf", "doc", "docx"].includes(ext)) throw new Error("CV must be a PDF or Word document");
+      const payload = new FormData();
+      payload.set("full_name", name);
+      payload.set("email", email);
+      payload.set("phone", phone);
+      payload.set("job_title", jobTitle);
+      payload.set("cover_letter", form.cover_letter.trim());
+      payload.set("cv", cv);
+      const response = await fetch("/api/public/job-application", { method: "POST", body: payload });
+      const result = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(result.error || "We couldn't submit your application. Please try again.");
       setStatus("success");
     } catch (e) {
       setStatus("error");

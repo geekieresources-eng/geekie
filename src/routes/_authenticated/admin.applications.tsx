@@ -29,9 +29,14 @@ function ApplicationsPage() {
   }, []);
 
   const downloadCv = async (path: string) => {
-    const { data, error } = await supabase.storage.from("cvs").createSignedUrl(path, 60);
-    if (error || !data) return alert(error?.message ?? "Could not generate link");
-    window.open(data.signedUrl, "_blank");
+    const { data, error } = await supabase.storage.from("cvs").download(path);
+    if (error || !data) return alert(error?.message ?? "Could not download this CV");
+    const url = URL.createObjectURL(data);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = path.split("/").pop() || "applicant-cv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
   };
 
   return (

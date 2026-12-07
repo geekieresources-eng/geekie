@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { SiteLayout } from "@/components/site/SiteLayout";
 import { PageHeader } from "@/components/site/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
-import { GraduationCap, Hammer, Briefcase, Mic, Cpu, Camera, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
+import { contentImageUrl } from "@/lib/content-images";
 
 export const Route = createFileRoute("/gallery")({
   head: () => ({
@@ -20,14 +21,6 @@ export const Route = createFileRoute("/gallery")({
 });
 
 type Category = "All" | "Training Events" | "Workshops" | "Projects" | "Conferences" | "Technology Activities";
-
-const categoryIcon: Record<Exclude<Category, "All">, typeof GraduationCap> = {
-  "Training Events": GraduationCap,
-  Workshops: Hammer,
-  Projects: Briefcase,
-  Conferences: Mic,
-  "Technology Activities": Cpu,
-};
 
 const items: { title: string; category: Exclude<Category, "All">; caption: string }[] = [
   { title: "Software Engineering Cohort '24", category: "Training Events", caption: "Six-month immersive cohort, Abakaliki campus." },

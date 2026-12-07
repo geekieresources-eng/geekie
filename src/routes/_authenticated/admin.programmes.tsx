@@ -3,6 +3,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, Users, Download } from "lucide-react";
 import { toast } from "sonner";
+import { csvDownload } from "@/lib/finance/engine";
+import { privateContentImageUrl } from "@/lib/content-images";
 
 export const Route = createFileRoute("/_authenticated/admin/programmes")({
   component: AdminProgrammesPage,

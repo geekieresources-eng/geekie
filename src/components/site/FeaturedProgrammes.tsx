@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Sparkles, CheckCircle2, X, Calendar } from "lucide-react";
 import { toast } from "sonner";
+import { contentImageUrl } from "@/lib/content-images";
 
 type Programme = {
   id: string;
@@ -14,13 +15,6 @@ type Programme = {
   end_date: string | null;
   _preview?: string | null;
 };
-
-async function signedUrl(path: string): Promise<string | null> {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  const { data } = await supabase.storage.from("programme-flyers").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-  return data?.signedUrl ?? null;
-}
 
 export function FeaturedProgrammes() {
   const [items, setItems] = useState<Programme[]>([]);

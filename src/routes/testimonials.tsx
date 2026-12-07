@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { Quote, Star, Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { contentImageUrl } from "@/lib/content-images";
 
 export const Route = createFileRoute("/testimonials")({
   head: () => ({
@@ -30,15 +31,6 @@ type Row = {
 };
 
 const groups = ["Students", "Clients", "Partners", "Organizations"];
-
-async function signedUrl(path: string): Promise<string | null> {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  const { data } = await supabase.storage
-    .from("testimonials")
-    .createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-  return data?.signedUrl ?? null;
-}
 
 function TestimonialsPage() {
   const [items, setItems] = useState<Row[] | null>(null);

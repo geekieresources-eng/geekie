@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createClient } from "@supabase/supabase-js";
 
-type ChatMessage = { role: "user" | "assistant" | "system"; content: string };
+type ChatMessage = { role: "user" | "assistant"; content: string };
 
 const SYSTEM_PROMPT = `You are **Geekie AI**, the virtual assistant for **Geekie I-Solutions Limited** — **Africa's School Digital Transformation Company**, founded by Christian Akpan and based in Abakaliki, Ebonyi State, Nigeria. Tagline: "Empowering Minds, Driving Innovations!" Big idea: **Leading Africa's Smart School Revolution**.
 
@@ -76,9 +76,13 @@ export const Route = createFileRoute("/api/chat")({
             messages?: ChatMessage[];
             conversation_id?: string | null;
           };
-          const messages = Array.isArray(body.messages) ? body.messages.slice(-16) : [];
-          if (messages.length === 0) {
-            return new Response(JSON.stringify({ error: "No messages" }), { status: 400 });
+          const messages: ChatMessage[] = Array.isArray(body.messages)
+            ? body.messages.filter((m): m is ChatMessage =>
+                !!m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.length <= 4000,
+              ).slice(-16).map((m) => ({ role: m.role, content: m.content }))
+            : [];
+          if (messages.length === 0 || messages[messages.length - 1]?.role !== "user") {
+            return new Response(JSON.stringify({ error: "Send a valid user message." }), { status: 400 });
           }
           // Basic size guard against abuse.
           const totalChars = messages.reduce((n, m) => n + (m.content?.length ?? 0), 0);

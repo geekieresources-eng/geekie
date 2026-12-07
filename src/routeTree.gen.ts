@@ -59,6 +59,8 @@ import { Route as AuthenticatedAdminPublicationsRouteImport } from './routes/_au
 import { Route as AuthenticatedAdminRegistrationsRouteImport } from './routes/_authenticated/admin.registrations'
 import { Route as AuthenticatedAdminTestimonialsRouteImport } from './routes/_authenticated/admin.testimonials'
 import { Route as ApiPublicChatFeedbackRouteImport } from './routes/api/public/chat-feedback'
+import { Route as ApiPublicContentImageRouteImport } from './routes/api/public/content-image'
+import { Route as ApiPublicJobApplicationRouteImport } from './routes/api/public/job-application'
 import { Route as ApiPublicOfflineSyncRouteImport } from './routes/api/public/offline-sync'
 
 const IndexRoute = IndexRouteImport.update({
@@ -322,6 +324,16 @@ const ApiPublicChatFeedbackRoute = ApiPublicChatFeedbackRouteImport.update({
   path: '/api/public/chat-feedback',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicContentImageRoute = ApiPublicContentImageRouteImport.update({
+  id: '/api/public/content-image',
+  path: '/api/public/content-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobApplicationRoute = ApiPublicJobApplicationRouteImport.update({
+  id: '/api/public/job-application',
+  path: '/api/public/job-application',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicOfflineSyncRoute = ApiPublicOfflineSyncRouteImport.update({
   id: '/api/public/offline-sync',
   path: '/api/public/offline-sync',
@@ -377,6 +389,8 @@ export interface FileRoutesByFullPath {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
+  '/api/public/content-image': typeof ApiPublicContentImageRoute
+  '/api/public/job-application': typeof ApiPublicJobApplicationRoute
   '/api/public/offline-sync': typeof ApiPublicOfflineSyncRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -428,6 +442,8 @@ export interface FileRoutesByTo {
   '/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
+  '/api/public/content-image': typeof ApiPublicContentImageRoute
+  '/api/public/job-application': typeof ApiPublicJobApplicationRoute
   '/api/public/offline-sync': typeof ApiPublicOfflineSyncRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
 }
@@ -482,6 +498,8 @@ export interface FileRoutesById {
   '/_authenticated/admin/registrations': typeof AuthenticatedAdminRegistrationsRoute
   '/_authenticated/admin/testimonials': typeof AuthenticatedAdminTestimonialsRoute
   '/api/public/chat-feedback': typeof ApiPublicChatFeedbackRoute
+  '/api/public/content-image': typeof ApiPublicContentImageRoute
+  '/api/public/job-application': typeof ApiPublicJobApplicationRoute
   '/api/public/offline-sync': typeof ApiPublicOfflineSyncRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
 }
@@ -536,6 +554,8 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/testimonials'
     | '/api/public/chat-feedback'
+    | '/api/public/content-image'
+    | '/api/public/job-application'
     | '/api/public/offline-sync'
     | '/admin/'
   fileRoutesByTo: FileRoutesByTo
@@ -587,6 +607,8 @@ export interface FileRouteTypes {
     | '/admin/registrations'
     | '/admin/testimonials'
     | '/api/public/chat-feedback'
+    | '/api/public/content-image'
+    | '/api/public/job-application'
     | '/api/public/offline-sync'
     | '/admin'
   id:
@@ -640,6 +662,8 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/registrations'
     | '/_authenticated/admin/testimonials'
     | '/api/public/chat-feedback'
+    | '/api/public/content-image'
+    | '/api/public/job-application'
     | '/api/public/offline-sync'
     | '/_authenticated/admin/'
   fileRoutesById: FileRoutesById
@@ -679,6 +703,8 @@ export interface RootRouteChildren {
   BlogIndexRoute: typeof BlogIndexRoute
   GportalIndexRoute: typeof GportalIndexRoute
   ApiPublicChatFeedbackRoute: typeof ApiPublicChatFeedbackRoute
+  ApiPublicContentImageRoute: typeof ApiPublicContentImageRoute
+  ApiPublicJobApplicationRoute: typeof ApiPublicJobApplicationRoute
   ApiPublicOfflineSyncRoute: typeof ApiPublicOfflineSyncRoute
 }
 
@@ -1034,6 +1060,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicChatFeedbackRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/content-image': {
+      id: '/api/public/content-image'
+      path: '/api/public/content-image'
+      fullPath: '/api/public/content-image'
+      preLoaderRoute: typeof ApiPublicContentImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/job-application': {
+      id: '/api/public/job-application'
+      path: '/api/public/job-application'
+      fullPath: '/api/public/job-application'
+      preLoaderRoute: typeof ApiPublicJobApplicationRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/offline-sync': {
       id: '/api/public/offline-sync'
       path: '/api/public/offline-sync'
@@ -1129,6 +1169,8 @@ const rootRouteChildren: RootRouteChildren = {
   BlogIndexRoute: BlogIndexRoute,
   GportalIndexRoute: GportalIndexRoute,
   ApiPublicChatFeedbackRoute: ApiPublicChatFeedbackRoute,
+  ApiPublicContentImageRoute: ApiPublicContentImageRoute,
+  ApiPublicJobApplicationRoute: ApiPublicJobApplicationRoute,
   ApiPublicOfflineSyncRoute: ApiPublicOfflineSyncRoute,
 }
 export const routeTree = rootRouteImport

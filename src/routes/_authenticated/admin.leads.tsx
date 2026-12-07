@@ -1,7 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, TrendingUp, Users, Clock, Download } from "lucide-react";
+import { Loader2, Download } from "lucide-react";
+import { csvDownload } from "@/lib/finance/engine";
 
 export const Route = createFileRoute("/_authenticated/admin/leads")({
   component: AdminLeads,

@@ -4,6 +4,7 @@ import { PageHeader } from "@/components/site/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 import { useEffect, useState } from "react";
 import { Loader2, ArrowRight, Calendar, Tag } from "lucide-react";
+import { contentImageUrl } from "@/lib/content-images";
 
 type Post = {
   id: string;
@@ -83,7 +84,7 @@ function BlogListPage() {
                 {p.hero_image_url && (
                   <div className="aspect-[16/9] overflow-hidden bg-muted">
                     <img
-                      src={p.hero_image_url}
+                      src={contentImageUrl("blog-images", p.hero_image_url) ?? undefined}
                       alt={p.title}
                       className="h-full w-full object-cover group-hover:scale-105 transition"
                     />

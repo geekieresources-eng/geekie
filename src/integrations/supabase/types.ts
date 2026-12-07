@@ -531,6 +531,8 @@ export type Database = {
           id: string
           updated_at: string
           user_id: string
+          verified_at: string | null
+          verified_by: string | null
         }
         ComputedFields: never
         Insert: {
@@ -540,6 +542,8 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Update: {
           account_name?: string
@@ -548,6 +552,8 @@ export type Database = {
           id?: string
           updated_at?: string
           user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
         }
         Relationships: []
       }
@@ -559,7 +565,13 @@ export type Database = {
           id: boolean
           paye_state: string | null
           payment_service: string
+          payout_enabled: boolean
+          payout_provider: string
+          rc_number: string | null
+          registered_address: string | null
           tax_exemption_reviewed: boolean
+          tax_id: string | null
+          tax_office: string | null
           updated_at: string
         }
         ComputedFields: never
@@ -570,7 +582,13 @@ export type Database = {
           id?: boolean
           paye_state?: string | null
           payment_service?: string
+          payout_enabled?: boolean
+          payout_provider?: string
+          rc_number?: string | null
+          registered_address?: string | null
           tax_exemption_reviewed?: boolean
+          tax_id?: string | null
+          tax_office?: string | null
           updated_at?: string
         }
         Update: {
@@ -580,7 +598,13 @@ export type Database = {
           id?: boolean
           paye_state?: string | null
           payment_service?: string
+          payout_enabled?: boolean
+          payout_provider?: string
+          rc_number?: string | null
+          registered_address?: string | null
           tax_exemption_reviewed?: boolean
+          tax_id?: string | null
+          tax_office?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -631,6 +655,64 @@ export type Database = {
           pension_enabled?: boolean
           transport?: number
           user_id?: string | null
+        }
+        Relationships: []
+      }
+      finance_fixed_assets: {
+        Row: {
+          acquisition_date: string
+          annual_allowance_rate: number
+          asset_tag: string
+          category: string
+          cost: number
+          created_at: string
+          created_by: string
+          id: string
+          in_service_date: string
+          initial_allowance_rate: number
+          name: string
+          notes: string
+          residual_value: number
+          tax_treatment: string
+          updated_at: string
+          useful_life_months: number
+        }
+        ComputedFields: never
+        Insert: {
+          acquisition_date: string
+          annual_allowance_rate?: number
+          asset_tag: string
+          category: string
+          cost: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          in_service_date: string
+          initial_allowance_rate?: number
+          name: string
+          notes?: string
+          residual_value?: number
+          tax_treatment?: string
+          updated_at?: string
+          useful_life_months: number
+        }
+        Update: {
+          acquisition_date?: string
+          annual_allowance_rate?: number
+          asset_tag?: string
+          category?: string
+          cost?: number
+          created_at?: string
+          created_by?: string
+          id?: string
+          in_service_date?: string
+          initial_allowance_rate?: number
+          name?: string
+          notes?: string
+          residual_value?: number
+          tax_treatment?: string
+          updated_at?: string
+          useful_life_months?: number
         }
         Relationships: []
       }
@@ -825,6 +907,54 @@ export type Database = {
         }
         Relationships: []
       }
+      finance_payout_requests: {
+        Row: {
+          approved_by: string | null
+          created_at: string
+          failure_reason: string | null
+          id: string
+          payroll_run_id: string
+          provider: string
+          provider_reference: string | null
+          requested_by: string
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          approved_by?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          payroll_run_id: string
+          provider: string
+          provider_reference?: string | null
+          requested_by: string
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          approved_by?: string | null
+          created_at?: string
+          failure_reason?: string | null
+          id?: string
+          payroll_run_id?: string
+          provider?: string
+          provider_reference?: string | null
+          requested_by?: string
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_payout_requests_payroll_run_id_fkey"
+            columns: ["payroll_run_id"]
+            isOneToOne: true
+            referencedRelation: "finance_payroll_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       finance_payroll_runs: {
         Row: {
           approved_by: string | null
@@ -835,6 +965,10 @@ export type Database = {
           id: string
           journal_id: string | null
           net: number
+          paid_at: string | null
+          payment_provider: string
+          payment_reference: string | null
+          payment_status: string
           period: string
           status: string
         }
@@ -848,6 +982,10 @@ export type Database = {
           id?: string
           journal_id?: string | null
           net: number
+          paid_at?: string | null
+          payment_provider?: string
+          payment_reference?: string | null
+          payment_status?: string
           period: string
           status?: string
         }
@@ -860,6 +998,10 @@ export type Database = {
           id?: string
           journal_id?: string | null
           net?: number
+          paid_at?: string | null
+          payment_provider?: string
+          payment_reference?: string | null
+          payment_status?: string
           period?: string
           status?: string
         }
@@ -881,6 +1023,10 @@ export type Database = {
           input: NonNullable<Json>
           period: string
           result: NonNullable<Json>
+          review_notes: string
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
           rule_version: string
           tax_type: string
         }
@@ -892,6 +1038,10 @@ export type Database = {
           input: NonNullable<Json>
           period: string
           result: NonNullable<Json>
+          review_notes?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           rule_version: string
           tax_type: string
         }
@@ -902,6 +1052,10 @@ export type Database = {
           input?: NonNullable<Json>
           period?: string
           result?: NonNullable<Json>
+          review_notes?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
           rule_version?: string
           tax_type?: string
         }
@@ -1353,6 +1507,10 @@ export type Database = {
         Args: { _key: string; _limit: number; _window_seconds: number }
         Returns: boolean
       }
+      finance_approve_payout: {
+        Args: { p_request_id: string }
+        Returns: string
+      }
       finance_approve_payroll: { Args: { p_id: string }; Returns: string }
       finance_cashflow: {
         Args: { p_from: string; p_to: string }
@@ -1373,6 +1531,14 @@ export type Database = {
           p_lines: Json
           p_reference: string
         }
+        Returns: string
+      }
+      finance_request_payout: {
+        Args: { p_payroll_run_id: string }
+        Returns: string
+      }
+      finance_review_tax: {
+        Args: { p_id: string; p_notes?: string; p_status: string }
         Returns: string
       }
       finance_trial_balance: {

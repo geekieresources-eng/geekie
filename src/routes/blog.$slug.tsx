@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { ArrowLeft, Calendar, Tag } from "lucide-react";
+import { contentImageUrl } from "@/lib/content-images";
 
 type Post = {
   id: string;
@@ -37,6 +38,8 @@ export const Route = createFileRoute("/blog/$slug")({
     const p = loaderData;
     if (!p) return { meta: [{ title: "Article — Geekie I-Solutions" }] };
     const desc = (p.excerpt ?? p.title).slice(0, 160);
+    const hero = contentImageUrl("blog-images", p.hero_image_url);
+    const absoluteHero = hero?.startsWith("/") ? `https://geekie.lovable.app${hero}` : hero;
     return {
       meta: [
         { title: `${p.title} — Geekie I-Solutions Blog` },
