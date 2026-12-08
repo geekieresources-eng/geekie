@@ -17,7 +17,7 @@ const TRIAGE: Array<{ value: TriageStatus; label: string; className: string }> =
 
 const triageMeta = (s: TriageStatus) => TRIAGE.find((t) => t.value === s) ?? TRIAGE[0]!;
 
-const csvCell = (v: string) => `"${v.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`;
+const csvCell = (v: string) => { const safe = /^[=+\-@\t\r]/.test(v) ? "'" + v : v; return `"${safe.replace(/"/g, '""').replace(/\r?\n/g, " ")}"`; };
 
 type Kind =
   | "demo_lead"

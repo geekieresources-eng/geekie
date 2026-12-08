@@ -44,7 +44,7 @@ function TestimonialsPage() {
         .order("created_at", { ascending: false });
       const rows = (data as Row[]) ?? [];
       const resolved = await Promise.all(
-        rows.map(async (t) => ({ ...t, avatar_url: t.avatar_url ? await signedUrl(t.avatar_url) : null })),
+        rows.map(async (t) => ({ ...t, avatar_url: contentImageUrl("testimonials", t.avatar_url) })),
       );
       setItems(resolved);
     })();

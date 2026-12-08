@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import cover from '@/assets/innovation-bg.jpg';
 
 export function PageHeader({
   eyebrow,
@@ -12,9 +13,9 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <section className="surface-deep relative overflow-hidden">
-      <div className="absolute inset-0 opacity-50 pointer-events-none"
-           style={{ backgroundImage: "radial-gradient(600px 300px at 80% 0%, color-mix(in oklch, var(--ember) 20%, transparent), transparent 60%)" }} />
+    <section className="surface-deep relative overflow-hidden cinematic-header">
+      <img src={cover} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
+      <div className="cinematic-shade absolute inset-0 pointer-events-none" />
       <div className="container-x relative py-14 md:py-28">
         {eyebrow && <span className="eyebrow">{eyebrow}</span>}
         <h1 className="mt-4 md:mt-5 font-display text-3xl sm:text-4xl md:text-6xl font-bold text-white max-w-4xl leading-[1.08]">

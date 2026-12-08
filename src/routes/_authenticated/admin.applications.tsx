@@ -57,7 +57,7 @@ function ApplicationsPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   {r.cv_url && (
-                    <button onClick={() => downloadCv(r.cv_url!)} className="btn-accent text-xs">
+                    <button onClick={() => { if (r.cv_url) void downloadCv(r.cv_url); }} className="btn-accent text-xs">
                       <Download className="h-3.5 w-3.5" /> CV
                     </button>
                   )}

@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Plus, Trash2, Save, Star, Eye, EyeOff, Upload } from "lucide-react";
 import { toast } from "sonner";
+import { privateContentImageUrl } from "@/lib/content-images";
 
 export const Route = createFileRoute("/_authenticated/admin/testimonials")({
   component: AdminTestimonialsPage,
@@ -32,15 +33,12 @@ const empty: Omit<Testimonial, "id" | "created_at" | "updated_at"> = {
 };
 
 async function signedUrl(path: string): Promise<string | null> {
-  if (!path) return null;
-  if (path.startsWith("http")) return path;
-  const { data } = await supabase.storage.from("testimonials").createSignedUrl(path, 60 * 60 * 24 * 365 * 10);
-  return data?.signedUrl ?? null;
+  return privateContentImageUrl("testimonials", path);
 }
 
 function AdminTestimonialsPage() {
-  const [items, setItems] = useState<Testimonial[] | null>(null);
-  const [editing, setEditing] = useState<(Partial<Testimonial> & { _avatar_path?: string }) | null>(null);
+  const [items, setItems] = useState<(Testimonial & { _avatar_path?: string | null })[] | null>(null);
+  const [editing, setEditing] = useState<(Partial<Testimonial> & { _avatar_path?: string | null }) | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
 
@@ -50,7 +48,7 @@ function AdminTestimonialsPage() {
     const rows = (data as Testimonial[]) ?? [];
     // Resolve signed URLs for storage-based avatars
     const resolved = await Promise.all(
-      rows.map(async (t) => ({ ...t, avatar_url: t.avatar_url ? await signedUrl(t.avatar_url) : null })),
+      rows.map(async (t) => ({ ...t, ...t, _avatar_path: t.avatar_url ? await signedUrl(t.avatar_url) : null })),
     );
     setItems(resolved);
   };
@@ -200,7 +198,7 @@ function AdminTestimonialsPage() {
             <div key={t.id} className="rounded-2xl border border-border bg-card p-5 shadow-card">
               <div className="flex items-start gap-3">
                 {t.avatar_url ? (
-                  <img src={t.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                  <img src={t._avatar_path ?? undefined} alt="" className="h-10 w-10 rounded-full object-cover" />
                 ) : (
                   <div className="h-10 w-10 rounded-full grid place-items-center bg-muted text-sm font-semibold">
                     {t.name.slice(0, 1)}

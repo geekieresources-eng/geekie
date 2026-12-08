@@ -24,7 +24,7 @@ const CONV_KEY = "geekie-chat-conversation-id-v1";
 const GREETING: Msg = {
   role: "assistant",
   content:
-    "👋 Hi, I'm **Geekie AI** — your virtual guide to Geekie I-Solutions.\n\nAsk me about:\n\n- **EdTech** products (SMS, LMS, AI Career Guidance)\n- **Academic Research** support\n- **Consultancy** & digital transformation\n- **Tech Skills Academy** courses\n\nWhat would you like to explore today?",
+    "Hi, I'm **Geekie AI** — your virtual guide to Geekie I-Solutions.\n\nAsk me about:\n\n- **EdTech** products (SMS, LMS, AI Career Guidance)\n- **Academic Research** support\n- **Consultancy** & digital transformation\n- **Tech Skills Academy** courses\n\nWhat would you like to explore today?",
 };
 
 // Sanitizer: strip raw HTML tags/attrs; allow only what Markdown produces.
@@ -250,29 +250,13 @@ export function ChatWidget() {
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Restore local state
+  // Private transcripts stay in the database, never in shared browser storage.
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as Msg[];
-        if (Array.isArray(parsed) && parsed.length) setMessages(parsed);
-      }
-      const cid = localStorage.getItem(CONV_KEY);
-      if (cid) setConversationId(cid);
-    } catch {
-      /* ignore */
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
-    } catch {
-      /* ignore */
-    }
-    if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
-  }, [messages, open]);
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(CONV_KEY);
+    setMessages([GREETING]); setConversationId(null); setConversations(null);
+  }, [userId]);
+  useEffect(() => { if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight; }, [messages, open]);
 
   const loadConversations = useCallback(async () => {
     if (!userId) {
@@ -338,6 +322,7 @@ export function ChatWidget() {
   const send = async () => {
     const text = input.trim();
     if (!text || sending) return;
+    if (!userId) { setError("Please sign in to use Geekie AI."); return; }
     setError(null);
     const next: Msg[] = [...messages, { role: "user", content: text }];
     setMessages(next);
@@ -406,7 +391,7 @@ export function ChatWidget() {
             <img src={logo.url} alt="" className="h-8 w-8 rounded-full bg-white/95 p-1" />
             <div className="flex-1 leading-tight">
               <div className="text-sm font-display font-bold flex items-center gap-1.5">
-                Geekie AI <Sparkles className="h-3.5 w-3.5" />
+                Geekie AI
               </div>
               <div className="text-[10px] opacity-85">
                 {showHistory ? "Your conversations" : "Your Geekie I-Solutions guide"}
@@ -529,6 +514,7 @@ export function ChatWidget() {
             </div>
           )}
 
+          {!userId && <a href="/auth" className="px-4 py-3 text-sm font-semibold text-primary underline">Sign in to chat with Geekie AI</a>}
           {!showHistory && (
             <form
               onSubmit={(e) => {
@@ -552,7 +538,7 @@ export function ChatWidget() {
               />
               <button
                 type="submit"
-                disabled={sending || !input.trim()}
+                disabled={sending || !input.trim() || !userId}
                 className="h-10 w-10 rounded-xl grid place-items-center text-white disabled:opacity-50"
                 style={{ background: "var(--deep)" }}
                 aria-label="Send"

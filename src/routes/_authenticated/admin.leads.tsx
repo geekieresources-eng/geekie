@@ -109,18 +109,7 @@ function AdminLeads() {
   };
 
   const exportCsv = () => {
-    const head = ["Name", "Email", "Phone", "Institution", "Role", "Size", "Module", "Status", "Last contacted", "Created"];
-    const body = filtered.map((l) =>
-      [l.full_name, l.email, l.phone ?? "", l.organisation, l.role ?? "", l.institution_size ?? "", l.module_title, l.status, l.last_contacted_at ?? "", l.created_at]
-        .map((v) => `"${String(v).replace(/"/g, '""')}"`)
-        .join(","),
-    );
-    const blob = new Blob([[head.join(","), ...body].join("\n")], { type: "text/csv" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "demo-leads.csv";
-    a.click();
-    URL.revokeObjectURL(a.href);
+    csvDownload("demo-leads", filtered);
   };
 
   const select =
@@ -140,13 +129,12 @@ function AdminLeads() {
 
       <div className="mt-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: "Total demo requests", value: String(summary.total), icon: Users },
-          { label: "Open (new / contacted)", value: String(summary.open), icon: Clock },
-          { label: "Conversion to won", value: `${summary.conversion}%`, icon: TrendingUp },
-          { label: "Most recent contact", value: summary.last ? fmt(summary.last) : "—", icon: Clock },
-        ].map(({ label, value, icon: Icon }) => (
+          { label: "Total demo requests", value: String(summary.total) },
+          { label: "Open (new / contacted)", value: String(summary.open) },
+          { label: "Conversion to won", value: `${summary.conversion}%` },
+          { label: "Most recent contact", value: summary.last ? fmt(summary.last) : "—" },
+        ].map(({ label, value }) => (
           <div key={label} className="rounded-2xl border border-border bg-card p-6 shadow-card">
-            <Icon className="h-5 w-5 text-[color:var(--ember)]" />
             <div className="mt-3 font-display text-2xl font-bold">{value}</div>
             <div className="text-sm text-muted-foreground">{label}</div>
           </div>

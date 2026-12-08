@@ -132,8 +132,35 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
-  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: 0; }
 }
+
+/* Editorial presentation: icons remain on controls, not as content decoration. */
+.site-presentation main svg.lucide:not(:where(button *, [role="button"] *, label *, .animate-spin, .lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-down, .lucide-star)),
+.site-presentation main .eyebrow svg,
+.site-presentation main svg.lucide-sparkles,
+.site-presentation main svg.lucide-brain,
+.site-presentation main svg.lucide-graduation-cap,
+.site-presentation main svg.lucide-quote { display: none; }
+.cinematic-shade { background: linear-gradient(90deg, color-mix(in oklch, var(--deep-2) 94%, transparent), color-mix(in oklch, var(--deep-2) 72%, transparent) 60%, color-mix(in oklch, var(--deep) 22%, transparent)); }
+.cinematic-header img { opacity: .65; }
+.site-presentation main h1, .site-presentation main h2 { overflow-wrap: break-word; }
+.site-presentation main section { min-width: 0; }
+.site-presentation main :where(.rounded-2xl, .rounded-3xl) { border-radius: 8px; }
+.site-presentation main .eyebrow { border-radius: 0; border: 0; border-left: 2px solid var(--ember); padding-left: .75rem; background: transparent; }
+.home-cinematic-hero { background-image: none; background-color: var(--deep-2); }
+.home-cinematic-hero > img { opacity: .8; mix-blend-mode: normal; }
+.home-trust { border-top: 1px solid color-mix(in oklch, var(--sky-soft) 30%, transparent); }
+.home-trust > div { background: none; backdrop-filter: none; border: 0; border-radius: 0; padding-left: 0; }
+@media (max-width: 767px) {
+  .site-presentation main .py-24 { padding-block: 3.5rem; }
+  .site-presentation main .pb-24 { padding-bottom: 3.5rem; }
+  .site-presentation main h2.text-4xl { font-size: 1.875rem; line-height: 1.15; }
+  .site-presentation main h1 { line-height: 1.12; }
+  .site-presentation main .p-10 { padding: 1.5rem; }
+  .site-presentation main :where(.btn-primary, .btn-accent, .btn-ghost-light) { min-height: 44px; max-width: 100%; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .site-presentation * { transition-duration: 0s !important; } }
 
 @utility container-x {
   margin-inline: auto;

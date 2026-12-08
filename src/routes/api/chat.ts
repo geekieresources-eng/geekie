@@ -105,7 +105,7 @@ export const Route = createFileRoute("/api/chat")({
             auth: { persistSession: false, autoRefreshToken: false },
           });
 
-          // Identify caller from Supabase bearer token (optional but required for persistence)
+          // Verify caller before private knowledge, metered AI, or transcript access.
           let userId: string | null = null;
           const authHeader = request.headers.get("authorization") ?? "";
           const token = authHeader.toLowerCase().startsWith("bearer ")
@@ -123,13 +123,19 @@ export const Route = createFileRoute("/api/chat")({
             }
           }
 
+          if (!userId) return Response.json({ error: "Please sign in to use Geekie AI." }, { status: 401 });
+          if (body.conversation_id) {
+            const { data: owned } = await admin.from("chat_conversations").select("id").eq("id", body.conversation_id).eq("user_id", userId).maybeSingle();
+            if (!owned) return Response.json({ error: "Conversation not found." }, { status: 403 });
+          }
+
           // Rate limit
           const rateKey = userId ? `chat:user:${userId}` : `chat:ip:${getClientIp(request)}`;
           const { data: allowed, error: rlErr } = await admin.rpc(
             "check_and_increment_rate_limit",
             { _key: rateKey, _limit: RATE_LIMIT, _window_seconds: RATE_WINDOW },
           );
-          if (rlErr) console.error("[/api/chat rate]", rlErr);
+          if (rlErr) return Response.json({ error: "Chat temporarily unavailable." }, { status: 503 });
           if (allowed === false) {
             return new Response(
               JSON.stringify({
@@ -260,7 +266,7 @@ export const Route = createFileRoute("/api/chat")({
                 await admin
                   .from("chat_conversations")
                   .update({ updated_at: new Date().toISOString() })
-                  .eq("id", conversationId);
+                  .eq("id", conversationId).eq("user_id", userId);
               }
             } catch (e) {
               console.error("[/api/chat persist]", e);

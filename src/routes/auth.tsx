@@ -50,7 +50,7 @@ function AuthPage() {
           },
         });
         if (error) throw error;
-        navigate({ to: "/admin" });
+        setSent(true);
       } else if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -87,12 +87,12 @@ function AuthPage() {
       />
       <section className="container-x pb-20">
         <div className="max-w-md mx-auto rounded-2xl border border-border bg-card p-8 shadow-card">
-          {mode === "forgot" && sent ? (
+          {sent ? (
             <div className="text-center py-6">
               <CheckCircle2 className="h-10 w-10 mx-auto text-[color:var(--ember)]" />
               <h3 className="mt-3 font-display text-lg font-semibold">Check your inbox</h3>
               <p className="mt-2 text-sm text-muted-foreground">
-                If an account exists for <span className="font-medium">{email}</span>, a secure password-reset link is on its way.
+                {mode === "signup" ? "Confirm your email using the link sent to " : "If an account exists for "} <span className="font-medium">{email}</span>{mode === "signup" ? ". Confirming your email does not grant administrator access." : ", a secure password-reset link is on its way."}
               </p>
               <button onClick={() => { setMode("signin"); setSent(false); }} className="btn-primary mt-6 mx-auto">
                 Back to sign in

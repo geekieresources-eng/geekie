@@ -1,9 +1,12 @@
-import { useState, type ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { z } from 'zod';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
 import { Loader2, Save, Download } from 'lucide-react';
 import { csvDownload } from '@/lib/finance/engine';
+import logo from '@/assets/geekie-logo.png.asset.json';
+import type { ReportIdentity } from '@/lib/finance/pdf';
+export const ReportIdentityContext=createContext<ReportIdentity>({});
 export const fieldClass='mt-1 block min-h-11 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
 export type Field = {key:string;label:string;type?:'text'|'number'|'email'|'date'|'checkbox'|'textarea'|'select';options?:{value:string;label:string}[];optional?:boolean;hint?:string;onChange?:(value:string)=>void};
 export function Editor({title,description,fields,initial,onSave,onClose}:{title:string;description:string;fields:Field[];initial:Record<string,unknown>;onSave:(values:Record<string,unknown>)=>Promise<unknown>;onClose:()=>void}) {
@@ -17,5 +20,8 @@ export function Editor({title,description,fields,initial,onSave,onClose}:{title:
 }
 export function DataTable({heads,children,empty}:{heads:string[];children:ReactNode;empty?:boolean}) {return <div className="overflow-x-auto border-y border-border"><table className="w-full text-sm"><thead className="bg-muted/60"><tr>{heads.map(h=><th scope="col" key={h} className="px-3 py-3 text-left font-medium text-muted-foreground whitespace-nowrap">{h}</th>)}</tr></thead><tbody className="divide-y divide-border">{empty?<tr><td colSpan={heads.length} className="px-3 py-12 text-center text-muted-foreground">No records yet.</td></tr>:children}</tbody></table></div>;}
 export const td='px-3 py-3 align-top';
-export function Export({name,rows}:{name:string;rows:Record<string,unknown>[]}) {return <Button variant="outline" className="min-h-11" disabled={!rows.length} onClick={()=>csvDownload(name,rows)}><Download/>Export CSV</Button>;}
+export function Export({name,rows}:{name:string;rows:Record<string,unknown>[]}) {
+ const identity=useContext(ReportIdentityContext);const [ready,setReady]=useState<Blob|null>(null),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ return <><Button variant="outline" className="min-h-11" disabled={!rows.length} onClick={()=>csvDownload(name,rows)}><Download/>CSV</Button><Button variant="outline" className="min-h-11" disabled={!rows.length||busy} onClick={async()=>{try{const pdf=await import('@/lib/finance/pdf');if(ready){pdf.downloadReport(ready,name);setReady(null);return;}setBusy(true);setError('');const image=await pdf.reportLogo(logo.url);setReady(pdf.buildReportPdf(name.replaceAll('-',' '),[{title:'Records',rows}],identity,image));}catch{setError('PDF could not be prepared. Please try again.');}finally{setBusy(false);}}}>{busy?<Loader2 className="animate-spin"/>:<Download/>}{ready?'Download PDF':busy?'Preparing PDF…':'PDF'}</Button>{error&&<span role="alert" className="text-xs text-destructive">{error}</span>}</>;
+}
 export function SectionHeading({title,children}:{title:string;children?:ReactNode}) {return <div className="flex flex-wrap justify-between items-center gap-3 mb-5"><h2 className="font-display text-xl font-semibold">{title}</h2><div className="flex flex-wrap gap-2">{children}</div></div>;}

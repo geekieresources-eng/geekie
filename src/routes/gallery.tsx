@@ -131,7 +131,7 @@ function GalleryPage() {
             {filteredDb.map((item) => (
               <figure key={item.id} className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card">
                 <div className="aspect-[4/3] overflow-hidden bg-muted">
-                  <img src={item.image_url} alt={item.title} className="h-full w-full object-cover group-hover:scale-105 transition" />
+                  <img src={contentImageUrl("gallery", item.image_url) ?? undefined} alt={item.title} className="h-full w-full object-cover group-hover:scale-105 transition" />
                 </div>
                 <figcaption className="p-5">
                   <div className="text-[10px] uppercase tracking-[0.16em] font-semibold text-[color:var(--ember)]">{item.category}</div>
@@ -141,7 +141,6 @@ function GalleryPage() {
               </figure>
             ))}
             {filteredPh.map((item, idx) => {
-              const Icon = categoryIcon[item.category];
               return (
                 <figure key={item.title} className="group rounded-2xl overflow-hidden border border-border bg-card shadow-card">
                   <div
@@ -149,9 +148,9 @@ function GalleryPage() {
                     style={{ backgroundImage: gradients[idx % gradients.length] }}
                   >
                     <div className="absolute inset-0 bg-black/15 group-hover:bg-black/0 transition-colors" />
-                    <Icon className="relative h-14 w-14 opacity-90" />
+                    <span className="relative font-display text-xl">{item.category}</span>
                     <div className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 backdrop-blur text-[10px] uppercase tracking-[0.16em] font-semibold flex items-center gap-1.5">
-                      <Camera className="h-3 w-3" /> {item.category}
+                      {item.category}
                     </div>
                   </div>
                   <figcaption className="p-5">

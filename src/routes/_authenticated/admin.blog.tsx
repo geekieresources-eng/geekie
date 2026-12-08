@@ -5,8 +5,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { generateBlogDraft } from "@/lib/blog.functions";
 import { Loader2, Plus, Sparkles, Trash2, Edit3, Eye, EyeOff, X, Upload, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
+import { privateContentImageUrl } from "@/lib/content-images";
 
-const BLOG_SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
+
 
 type Post = {
   id: string;
@@ -55,6 +56,8 @@ function AdminBlogPage() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => { void privateContentImageUrl("blog-images", editing?.hero_image_url).then(setPreview).catch(() => setPreview(null)); }, [editing?.hero_image_url]);
   const fileRef = useRef<HTMLInputElement>(null);
   const runDraft = useServerFn(generateBlogDraft);
 
@@ -65,9 +68,8 @@ function AdminBlogPage() {
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage.from("blog-images").upload(path, file, { cacheControl: "3600", upsert: false });
       if (upErr) throw upErr;
-      const { data, error } = await supabase.storage.from("blog-images").createSignedUrl(path, BLOG_SIGNED_TTL);
-      if (error) throw error;
-      setEditing((e) => ({ ...(e ?? EMPTY), hero_image_url: data.signedUrl }));
+      setEditing((e) => ({ ...(e ?? EMPTY), hero_image_url: path }));
+      setPreview(await privateContentImageUrl("blog-images", path));
       toast.success("Hero image uploaded");
     } catch (e: any) {
       toast.error(e.message ?? "Upload failed");
@@ -317,7 +319,7 @@ function AdminBlogPage() {
                 <div className="mt-1 grid sm:grid-cols-[160px_1fr] gap-3 items-start">
                   <div className="aspect-[16/10] rounded-lg border border-dashed border-border bg-muted/40 grid place-items-center overflow-hidden">
                     {editing.hero_image_url ? (
-                      <img src={editing.hero_image_url} alt="" className="h-full w-full object-cover" />
+                      <img src={preview ?? undefined} alt="" className="h-full w-full object-cover" />
                     ) : (
                       <ImagePlus className="h-6 w-6 text-muted-foreground" />
                     )}

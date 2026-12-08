@@ -49,11 +49,11 @@ export const Route = createFileRoute("/blog/$slug")({
         { property: "og:title", content: p.title },
         { property: "og:description", content: desc },
         { property: "og:url", content: `/blog/${p.slug}` },
-        ...(p.hero_image_url ? [{ property: "og:image", content: p.hero_image_url }] : []),
+        ...(absoluteHero ? [{ property: "og:image", content: absoluteHero }] : []),
         { name: "twitter:card", content: "summary_large_image" },
         { name: "twitter:title", content: p.title },
         { name: "twitter:description", content: desc },
-        ...(p.hero_image_url ? [{ name: "twitter:image", content: p.hero_image_url }] : []),
+        ...(absoluteHero ? [{ name: "twitter:image", content: absoluteHero }] : []),
       ],
       links: [{ rel: "canonical", href: `/blog/${p.slug}` }],
       scripts: [
@@ -65,7 +65,7 @@ export const Route = createFileRoute("/blog/$slug")({
             headline: p.title,
             description: desc,
             datePublished: p.published_at ?? p.created_at,
-            image: p.hero_image_url ?? undefined,
+            image: absoluteHero ?? undefined,
             author: { "@type": "Organization", name: "Geekie I-Solutions Limited" },
             publisher: {
               "@type": "Organization",
@@ -97,7 +97,7 @@ function BlogPostPage() {
       <article className="pb-24">
         {p.hero_image_url && (
           <div className="aspect-[21/9] w-full overflow-hidden bg-muted">
-            <img src={p.hero_image_url} alt={p.title} className="w-full h-full object-cover" />
+            <img src={contentImageUrl("blog-images", p.hero_image_url) ?? undefined} alt={p.title} className="w-full h-full object-cover" />
           </div>
         )}
         <div className="container-x max-w-3xl mt-10">

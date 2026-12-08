@@ -1017,6 +1017,8 @@ export type Database = {
       }
       finance_tax_computations: {
         Row: {
+          accountant_name: string
+          accountant_reference: string
           created_at: string
           created_by: string
           id: string
@@ -1032,6 +1034,8 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          accountant_name?: string
+          accountant_reference?: string
           created_at?: string
           created_by: string
           id?: string
@@ -1046,6 +1050,8 @@ export type Database = {
           tax_type: string
         }
         Update: {
+          accountant_name?: string
+          accountant_reference?: string
           created_at?: string
           created_by?: string
           id?: string
@@ -1538,7 +1544,13 @@ export type Database = {
         Returns: string
       }
       finance_review_tax: {
-        Args: { p_id: string; p_notes?: string; p_status: string }
+        Args: {
+          p_accountant_name?: string
+          p_accountant_reference?: string
+          p_id: string
+          p_notes?: string
+          p_status: string
+        }
         Returns: string
       }
       finance_trial_balance: {

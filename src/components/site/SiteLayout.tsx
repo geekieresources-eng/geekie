@@ -5,7 +5,7 @@ import { ChatWidget } from "./ChatWidget";
 
 export function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="min-h-screen flex flex-col site-presentation">
       <SiteNav />
       <main className="flex-1">{children}</main>
       <SiteFooter />

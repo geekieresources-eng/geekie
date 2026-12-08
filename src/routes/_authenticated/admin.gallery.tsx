@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Plus, Trash2, Save, Upload, Eye, EyeOff, ImagePlus, GripVertical, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
+import { privateContentImageUrl } from "@/lib/content-images";
 
 export const Route = createFileRoute("/_authenticated/admin/gallery")({
   component: AdminGalleryPage,
@@ -21,13 +22,6 @@ type Item = {
 };
 
 const CATEGORIES = ["Training Events", "Workshops", "Projects", "Conferences", "Technology Activities"];
-const SIGNED_TTL = 60 * 60 * 24 * 365 * 10; // 10 years
-
-async function signedUrlFor(path: string) {
-  const { data, error } = await supabase.storage.from("gallery").createSignedUrl(path, SIGNED_TTL);
-  if (error) throw error;
-  return data.signedUrl;
-}
 
 const empty: Omit<Item, "id" | "created_at" | "updated_at"> = {
   title: "",
@@ -41,6 +35,9 @@ const empty: Omit<Item, "id" | "created_at" | "updated_at"> = {
 function AdminGalleryPage() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [editing, setEditing] = useState<Partial<Item> | null>(null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [preview, setPreview] = useState<string | null>(null);
+  useEffect(() => { void privateContentImageUrl("gallery", editing?.image_url).then(setPreview).catch(() => setPreview(null)); }, [editing?.image_url]);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [dragId, setDragId] = useState<string | null>(null);
@@ -53,7 +50,10 @@ function AdminGalleryPage() {
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: false });
     if (error) toast.error(error.message);
-    setItems((data as Item[]) ?? []);
+    const rows = (data as Item[]) ?? [];
+    setItems(rows);
+    const urls = await Promise.all(rows.map(async (r) => [r.id, await privateContentImageUrl("gallery", r.image_url) ?? ""] as const));
+    setPreviews(Object.fromEntries(urls));
   };
   useEffect(() => { load(); }, []);
 
@@ -64,8 +64,7 @@ function AdminGalleryPage() {
       const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
       const { error: upErr } = await supabase.storage.from("gallery").upload(path, file, { cacheControl: "3600", upsert: false });
       if (upErr) throw upErr;
-      const url = await signedUrlFor(path);
-      setEditing((e) => ({ ...(e ?? empty), image_url: url }));
+      setEditing((e) => ({ ...(e ?? empty), image_url: path }));
       toast.success("Image uploaded");
     } catch (e: any) {
       toast.error(e.message ?? "Upload failed");
@@ -171,7 +170,7 @@ function AdminGalleryPage() {
             <div>
               <div className="aspect-[4/3] rounded-xl border border-dashed border-border bg-muted/40 grid place-items-center overflow-hidden">
                 {editing.image_url ? (
-                  <img src={editing.image_url} alt="" className="h-full w-full object-cover" />
+                  <img src={preview ?? undefined} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <ImagePlus className="h-8 w-8 text-muted-foreground" />
                 )}
@@ -246,7 +245,7 @@ function AdminGalleryPage() {
                 className={`rounded-2xl border bg-card overflow-hidden shadow-card transition ${dragId === i.id ? "opacity-50 border-[color:var(--sky-bright)]" : "border-border"}`}
               >
                 <div className="aspect-[4/3] bg-muted overflow-hidden relative">
-                  <img src={i.image_url} alt={i.title} className="h-full w-full object-cover" />
+                  <img src={previews[i.id]} alt={i.title} className="h-full w-full object-cover" />
                   <div className="absolute top-2 left-2 flex items-center gap-1 px-2 py-1 rounded-md bg-black/50 text-white text-[10px] cursor-grab">
                     <GripVertical className="h-3 w-3" /> #{idx + 1}
                   </div>

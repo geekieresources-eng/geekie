@@ -30,7 +30,7 @@ export function FeaturedProgrammes() {
         .order("sort_order")
         .order("created_at", { ascending: false });
       const rows = (data as Programme[]) ?? [];
-      const resolved = await Promise.all(rows.map(async (p) => ({ ...p, _preview: p.flyer_url ? await signedUrl(p.flyer_url) : null })));
+      const resolved = await Promise.all(rows.map(async (p) => ({ ...p, _preview: contentImageUrl("programme-flyers", p.flyer_url) })));
       setItems(resolved);
       setLoading(false);
     })();
